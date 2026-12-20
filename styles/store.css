@@ -1,0 +1,110 @@
+.store {
+  --focus: var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  padding: calc(var(--header-h) + 40px) var(--gutter) 96px;
+  min-height: 85svh;
+}
+.store :focus-visible, .store-action:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}
+.store-meta,.filters,.choices,.guide nav {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.store-meta {
+  justify-content:space-between;
+  text-transform:uppercase;
+  font-size:12px;
+  letter-spacing:.06em;
+  min-height:48px;
+  border-top:1px solid;
+}
+.store-meta :is(button,a),.store-buy>button,.guide a {min-height:44px;display:inline-flex;align-items:center}
+.store-title,.poster strong,.guide h2,.edits h2 {
+  font:900 clamp(48px,11vw,178px)/.94 var(--font-display),sans-serif;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+.store-title {margin:16px 0 40px}
+.store-copy,.guide {font-size:clamp(18px,1.6vw,26px);line-height:1.45;max-width:54ch;margin-bottom:36px}
+.store-action {
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:15px 24px;min-height:54px;
+  background:var(--ink);color:var(--paper);
+  font:700 14px var(--font-mono),monospace;
+  text-transform:uppercase;
+  margin:16px 0;
+}
+.early .store-action {background:var(--btn-bg);color:var(--btn-fg)}
+.filters {gap:8px;margin-bottom:18px}
+.filters>* {min-width:0;flex:1;padding:12px;background:transparent;border:1px solid #77736c;border-radius:0;color:inherit;font-size:16px}
+.filters input {flex:3}
+.filters input::placeholder {color:var(--ink-muted)}
+.products,.posters,.edits,.detail,.guide {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--grid-gap)}
+.products {row-gap:42px;margin-top:12px}
+.products li {min-width:0}
+.detail,.guide {grid-template-columns:1.2fr 1fr;gap:6vw;margin-top:24px}
+.store-buy {position:sticky;top:calc(var(--header-h) + 20px);align-self:start;display:grid;gap:16px}
+.store-buy .store-title,.related .store-title,.guide h2,.edits h2 {font-size:clamp(38px,5vw,88px);margin:0}
+.store-buy .mono {font-size:20px}
+.store-buy>*:not(.store-action){justify-self:start}
+.store-buy a:not(.store-action),.guide nav a,.bag-line a,.store-meta [aria-pressed=true] {text-decoration:underline;text-underline-offset:4px}
+.choices button {min-width:44px;min-height:44px;border:1px solid;padding:8px 12px;font-size:14px}
+.choices button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.choices i {display:inline-block;width:12px;height:12px;margin-right:10px;border:1px solid currentColor;border-radius:50%}
+.store button:disabled {opacity:.55;cursor:default}
+.choices button:disabled {text-decoration:line-through}
+.photo,.bag-line picture {display:block;background:var(--studio);overflow:hidden}
+.photo img,.bag-line img,.edits img {width:100%;height:100%;object-fit:cover}
+.photo {height:min(112vw,74svh)}
+.photo picture {display:block;height:100%}
+.photo img {object-fit:contain}
+.related {margin-top:80px}
+.related h2 {padding-bottom:20px}
+.bag-line {display:grid;grid-template-columns:min(25vw,120px) 1fr;gap:16px;padding:20px 0;border-top:1px solid}
+.bag-line .choices {margin:12px 0;gap:7px}
+.bag-line a {font-weight:700}
+.guide {max-width:none;padding:36px 0;border-top:1px solid}
+.guide p {margin-bottom:22px;white-space:pre-line}
+.guide nav {gap:24px;font-size:16px}
+.edits a,.poster {position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:24px;aspect-ratio:4/5;container-type:inline-size}
+.edits a {color:white;background:#111}
+.edits picture,.poster picture,.poster strong {position:absolute;inset:0;pointer-events:none}
+.edits picture {opacity:.65}
+.edits :is(h2,span) {position:relative;text-shadow:0 1px 8px #1118}
+.poster {perspective:1000px;isolation:isolate}
+.poster strong {display:grid;place-items:center;font-size:36cqw;line-height:1;transform:rotateX(var(--pitch,0deg)) rotateY(var(--turn,0deg)) translateZ(-80px)}
+.poster picture {inset:15% 0;transform:rotateX(var(--pitch,0deg)) rotateY(var(--turn,0deg)) translateZ(62px)}
+.poster img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 10px #0002)}
+.poster .mono,.edits .mono {font-size:12px;text-transform:uppercase;letter-spacing:.06em;z-index:1}
+.poster span:last-child {align-self:end}
+@media(min-width:700px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:759px){
+  .filters input {flex-basis:100%}
+  .posters,.edits,.guide,.detail {grid-template-columns:minmax(0,1fr)}
+  .poster,.edits a {padding:16px}
+  .store-buy {position:static;gap:12px}
+  .store {padding-top:calc(var(--header-h) + 20px)}
+  .store-title {margin-bottom:28px}
+  .store-meta {font-size:11px}
+  .choices {gap:6px}
+}
+@media(hover:hover){
+  .store-action:not(:disabled):hover,.choices button:not(:disabled):hover {background:#c7f23b;color:#111}
+  .store-meta a:hover,.store-meta button:hover {text-decoration:underline}
+}
+@media(prefers-reduced-motion:no-preference){
+  .store-title {animation:typeset .65s var(--ease-out) both}
+  .poster picture,.poster strong {transition:transform .35s ease-out}
+  .edits img,.photo img {transition:transform .7s var(--ease-out)}
+  .store-action {transition:background .25s,color .25s}
+  @media(hover:hover){.edits a:hover img,.photo:hover img{transform:scale(1.06)}}
+  @supports(animation-timeline:view()){
+    .poster img {animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  }
+}
+@keyframes typeset {from{clip-path:inset(0 0 100%);transform:translateY(16px)}to{clip-path:inset(-10%);transform:none}}
+@keyframes drift {from{transform:translateY(4%)}to{transform:translateY(-4%)}}

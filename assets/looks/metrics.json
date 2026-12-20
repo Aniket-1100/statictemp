@@ -1,0 +1,46 @@
+{
+  "look-01-noise": {
+    "width": 829,
+    "height": 2511,
+    "headTop": 0.00796,
+    "feet": 0.99204,
+    "feetX": 0.5772,
+    "headX": 0.44901,
+    "margin": 15,
+    "hazeCleared": 1125,
+    "fringeFix": null
+  },
+  "look-02-pixel": {
+    "width": 1141,
+    "height": 2349,
+    "headTop": 0.03448,
+    "feet": 0.99276,
+    "feetX": 0.46494,
+    "headX": 0.16405,
+    "margin": 14,
+    "hazeCleared": 958,
+    "fringeFix": null
+  },
+  "look-03-static": {
+    "width": 786,
+    "height": 2450,
+    "headTop": 0.00776,
+    "feet": 0.99265,
+    "feetX": 0.46819,
+    "headX": 0.44956,
+    "margin": 14,
+    "hazeCleared": 1336,
+    "fringeFix": "light"
+  },
+  "look-04-signal": {
+    "width": 735,
+    "height": 2458,
+    "headTop": 0.00854,
+    "feet": 0.99268,
+    "feetX": 0.68503,
+    "headX": 0.261,
+    "margin": 15,
+    "hazeCleared": 1062,
+    "fringeFix": null
+  }
+}

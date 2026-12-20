@@ -1,0 +1,1605 @@
+/* ==========================================================================
+   STATIC — global + component styles
+   Layering inside the poster frame (z-index):
+     1 SIGNAL (outline)  2 orbit back  3 model  4 LOST  5 orbit front  6+ UI
+   ========================================================================== */
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--page);
+  transition: background-color var(--dur-colour) var(--ease-inout);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, p, ul, ol, figure, fieldset {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: none;
+}
+
+.mono {
+  font-family: var(--font-mono-inr), var(--font-mono), ui-monospace, monospace;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  left: 12px;
+  top: 12px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 13px var(--font-grotesk);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform var(--dur-hover) var(--ease-out);
+  --focus: var(--paper);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Content is visible without JS. With JS + motion allowed, the boot script
+   adds .js-motion so reveal targets start hidden until GSAP takes over. */
+.js-motion:not(.motion-ready) [data-reveal],
+.js-motion:not(.motion-ready) [data-shop-item] {
+  visibility: hidden;
+}
+
+/* ---------- Vertical text swap ---------- */
+.swap {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.25;
+}
+
+.swap__a,
+.swap__b {
+  grid-area: 1 / 1;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+.swap__b {
+  transform: translateY(110%);
+}
+
+@media (hover: hover) {
+  .swap-host:hover .swap__a {
+    transform: translateY(-110%);
+  }
+  .swap-host:hover .swap__b {
+    transform: none;
+  }
+}
+
+.swap-host:focus-visible .swap__a {
+  transform: translateY(-110%);
+}
+
+.swap-host:focus-visible .swap__b {
+  transform: none;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+.site-header {
+  position: absolute;
+  z-index: 40;
+  top: var(--frame-top);
+  left: var(--frame-x);
+  right: var(--frame-x);
+  height: var(--header-h);
+  color: var(--fg);
+  --badge-fg: var(--frame);
+  transition: color var(--dur-colour) var(--ease-inout);
+}
+
+.site-header[data-variant="solid"],
+.site-header[data-solid] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid rgb(17 17 17 / 0.12);
+  --logo: var(--ink);
+  --focus: var(--ink);
+  --fg: var(--ink);
+  --badge-fg: var(--paper);
+  animation: header-in var(--dur-drawer) var(--ease-out) both;
+}
+
+@keyframes header-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+.site-header__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(var(--frame-pad) - 10px) 0 var(--frame-pad);
+}
+
+.site-header[data-solid] .site-header__inner {
+  padding-left: calc(var(--frame-x) + var(--frame-pad));
+  padding-right: calc(var(--frame-x) + var(--frame-pad) - 10px);
+}
+
+.site-header__logo {
+  display: inline-flex;
+  padding: 6px;
+  margin-left: -6px;
+  color: var(--logo);
+  transition: color var(--dur-colour) var(--ease-inout);
+}
+
+.logo-mark {
+  width: 52px;
+  height: auto;
+}
+
+.site-header[data-solid] .logo-mark {
+  width: 40px;
+}
+
+.site-header__right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  --nav-w: 0px;
+}
+
+.site-header__icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+  transition: transform var(--dur-menu, 350ms) var(--ease-out) calc(5 * 40ms);
+}
+
+.site-header__right[data-open] .site-header__icons {
+  transform: translateX(calc(-1 * var(--nav-w) - 16px));
+  transition-delay: 0ms;
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  border-radius: var(--radius);
+}
+
+.icon-btn svg {
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .icon-btn:hover svg {
+    transform: translateY(-2px);
+  }
+}
+
+.icon-btn--lg {
+  width: 48px;
+  height: 48px;
+}
+
+.bag-count {
+  position: absolute;
+  top: 5px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--fg);
+  color: var(--badge-fg);
+  border-radius: var(--radius);
+  font: 700 10px/17px var(--font-mono);
+}
+
+.bag-count__num {
+  display: block;
+}
+
+/* Inline desktop nav: slides out to the left of the X */
+.inline-nav {
+  position: absolute;
+  right: calc(44px + 12px);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.inline-nav ul {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+}
+
+.inline-nav li {
+  overflow: hidden;
+  padding: 6px 4px;
+}
+
+.inline-nav__link {
+  display: inline-block;
+  font: 500 var(--text-sm) / 1 var(--font-grotesk);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(115%);
+  opacity: 0;
+  transition:
+    transform 350ms var(--ease-out) calc(var(--i) * 40ms),
+    opacity 250ms var(--ease-out) calc(var(--i) * 40ms);
+}
+
+.site-header__right[data-open] .inline-nav__link {
+  transform: none;
+  opacity: 1;
+  transition-delay: calc(var(--ri) * 40ms);
+}
+
+.menu-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius);
+}
+
+.menu-toggle__bar {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 350ms var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+
+.menu-toggle__bar:nth-child(1) {
+  top: 15px;
+}
+.menu-toggle__bar:nth-child(2) {
+  top: 21.25px;
+}
+.menu-toggle__bar:nth-child(3) {
+  top: 27.5px;
+}
+
+.menu-toggle[data-open] .menu-toggle__bar:nth-child(1) {
+  transform: translateY(6.25px) rotate(45deg);
+}
+.menu-toggle[data-open] .menu-toggle__bar:nth-child(2) {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.menu-toggle[data-open] .menu-toggle__bar:nth-child(3) {
+  transform: translateY(-6.25px) rotate(-45deg);
+}
+
+@media (hover: hover) {
+  .menu-toggle:not([data-open]):hover .menu-toggle__bar:nth-child(2) {
+    transform: translateX(6px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .inline-nav,
+  .hide-below-desktop {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .hide-phone {
+    display: none;
+  }
+}
+
+/* ---------- Mobile menu ---------- */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--frame);
+  color: var(--fg);
+}
+
+.mobile-menu__grain,
+.hero__field::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/grain.png");
+  background-size: 160px 160px;
+  opacity: 0.05;
+}
+
+.mobile-menu__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  flex: none;
+}
+
+.mobile-menu__nav {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.mobile-menu__nav ol {
+  width: 100%;
+  list-style: none;
+  padding: 0;
+}
+
+.mobile-menu__item {
+  overflow: hidden;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
+}
+
+.mobile-menu__item:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
+}
+
+.mobile-menu__mask {
+  display: block;
+}
+
+.mobile-menu__link {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 8px 0 4px;
+  font: 800 clamp(52px, 15.5vw, 112px) / 0.9 var(--font-display);
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: -0.005em;
+}
+
+.mobile-menu__index {
+  padding-top: 0.6em;
+  font: 400 var(--text-meta) / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  min-width: 2ch;
+}
+
+.mobile-menu__tools {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  list-style: none;
+  padding: 12px 0 0;
+}
+
+.tool-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font: 500 var(--text-sm) / 1 var(--font-grotesk);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Hero — "Signal Lost" poster frame
+   ========================================================================== */
+.hero {
+  position: relative;
+  height: calc(var(--frame-top) + var(--frame-h));
+  padding-top: var(--frame-top);
+  background: var(--page);
+  overflow: clip;
+  transition: background-color var(--dur-colour) var(--ease-inout);
+}
+
+.hero__field {
+  --bleed: 0;
+  --edge: calc(var(--frame-x) * (1 - var(--bleed)));
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--frame-top) + var(--frame-h));
+  background: var(--frame);
+  clip-path: inset(calc(var(--frame-top) * (1 - var(--bleed))) var(--edge) 0 var(--edge));
+  transition: background-color var(--dur-colour) var(--ease-inout);
+}
+
+.hero__frame {
+  --model-x: 53%;
+  position: relative;
+  height: var(--frame-h);
+  margin: 0 var(--frame-x);
+  color: var(--fg);
+  transition: color var(--dur-colour) var(--ease-inout);
+}
+
+/* ---------- Giant words ---------- */
+.hero-title {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.word {
+  position: absolute;
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.word__drift,
+.word__parallax {
+  display: block;
+}
+
+.word--signal {
+  z-index: 1;
+  right: calc(var(--frame-pad) * 0.5);
+  top: calc(var(--header-h) + 56px);
+  font-size: min(var(--text-display-1), calc(var(--frame-h) * 0.4));
+}
+
+.signal-svg {
+  height: 0.83em;
+  width: auto;
+  overflow: visible;
+}
+
+.signal-letter {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 160;
+  fill: transparent;
+  stroke: var(--line);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--dur-colour) var(--ease-inout);
+}
+
+.word--lost {
+  z-index: 4;
+  left: calc(var(--frame-pad) - 0.03em);
+  bottom: calc(var(--story-h, 120px) + 76px);
+  font-size: min(var(--text-display-2), calc(var(--frame-h) * 0.42));
+}
+
+.lost-text {
+  display: block;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--display);
+  transition: color var(--dur-colour) var(--ease-inout);
+}
+
+/* ---------- Orbit ---------- */
+/* Centred on the model's hips (--model-x, --orbit-y) and sized so it only
+   ever crosses the model and the giant words, never copy or UI. Margins
+   centre it (percentages resolve against the frame width, like width). */
+.orbit {
+  --orbit-w: 58%;
+  --orbit-y: 57%;
+  position: absolute;
+  left: var(--model-x);
+  top: var(--orbit-y);
+  width: var(--orbit-w);
+  margin: calc(var(--orbit-w) * -0.13) 0 0 calc(var(--orbit-w) / -2);
+  aspect-ratio: 1000 / 260;
+  rotate: -8deg;
+  pointer-events: none;
+}
+
+/* Short laptop screens: the shop column rises with the frame, so the ring
+   follows the frame height too and sits at the top of the hips. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .orbit {
+    --orbit-w: min(58%, calc(var(--frame-h) * 0.82));
+    /* keep a fixed gap above the shop column (switcher label → button) */
+    --orbit-y: min(51%, calc(100% - 300px));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) and (max-height: 860px) {
+  .orbit {
+    --orbit-w: min(54%, calc(var(--frame-h) * 0.74));
+    --orbit-y: min(51%, calc(100% - 318px));
+  }
+}
+
+/* Under 640px tall the copy closes in from above and below: a smaller ring,
+   kept between the manifesto and the shop column. */
+@media (min-width: 1024px) and (max-height: 639px) {
+  .orbit {
+    --orbit-w: min(44%, calc(var(--frame-h) * 0.7));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) and (max-height: 639px) {
+  .orbit {
+    --orbit-w: min(38%, calc(var(--frame-h) * 0.6));
+    --orbit-y: min(51%, calc(100% - 300px));
+  }
+}
+
+.orbit--back {
+  z-index: 2;
+}
+
+.orbit--front {
+  z-index: 5;
+}
+
+.orbit__parallax {
+  position: absolute;
+  inset: 0;
+}
+
+.orbit__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbit__path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--dur-colour) var(--ease-inout);
+}
+
+/* Centered with margins: GSAP owns this element's transform (x/y/scale), so
+   no CSS translate/scale here (GSAP would fold them into its cache). */
+.orbit__dot {
+  --dot: 14px;
+  position: absolute;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+  border-radius: 50%;
+  background: var(--fg);
+  transition: background-color var(--dur-colour) var(--ease-inout);
+}
+
+/* ---------- Model ---------- */
+.hero__model,
+.model__parallax,
+.model__enter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero__model {
+  z-index: 3;
+}
+
+/* Framing comes from each figure's measurements (data/looks.ts → fitFor):
+   --fit-pad drops the transparent margin under the feet onto the frame's
+   bottom line, --fit-x (in % of the image width) puts the stance centre on
+   --model-x, where the contact shadow is. */
+.model-layer {
+  --h: var(--fit-h, 0.92);
+  position: absolute;
+  bottom: calc(var(--h) * var(--fit-pad, 0) * -100%);
+  left: var(--model-x);
+  height: calc(var(--h) * 100%);
+  translate: calc(-50% + var(--fit-x, 0%)) 0;
+  visibility: hidden;
+}
+
+.model-layer picture,
+.model-layer__img {
+  height: 100%;
+  width: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+[data-look="noise"] [data-model-layer="noise"],
+[data-look="pixel"] [data-model-layer="pixel"],
+[data-look="static"] [data-model-layer="static"],
+[data-look="signal"] [data-model-layer="signal"] {
+  visibility: visible;
+}
+
+/* Contact shadow under the feet only (the one shadow in the system) */
+.model__shadow {
+  position: absolute;
+  left: var(--model-x);
+  bottom: -0.6%;
+  width: 24%;
+  height: 3%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.3);
+  filter: blur(12px);
+}
+
+/* ---------- Copy + metadata ---------- */
+.hero__manifesto {
+  position: absolute;
+  z-index: 6;
+  left: var(--frame-pad);
+  top: calc(var(--header-h) + 20px);
+  max-width: 14em;
+  font: 400 var(--text-xl) / 1.22 var(--font-grotesk);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.hero__meta {
+  position: absolute;
+  z-index: 6;
+  font-size: var(--text-meta);
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero__meta--tr {
+  right: var(--frame-pad);
+  top: calc(var(--header-h) + 24px);
+}
+
+.hero__meta--bl {
+  left: calc(var(--frame-pad) - 10px);
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero__meta-note {
+  opacity: 0.85;
+}
+
+.pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-size: var(--text-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+}
+
+.pause-btn__icon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+}
+
+.pause-btn__icon::before,
+.pause-btn__icon::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1.5px;
+  background: currentColor;
+}
+.pause-btn__icon::before {
+  left: 3px;
+}
+.pause-btn__icon::after {
+  right: 3px;
+}
+
+/* paused → play triangle */
+.pause-btn__icon[data-paused]::before {
+  left: 3px;
+  top: 2px;
+  bottom: auto;
+  width: 0;
+  height: 0;
+  background: none;
+  border-left: 5px solid currentColor;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+}
+.pause-btn__icon[data-paused]::after {
+  display: none;
+}
+
+/* ---------- Bottom block: story + shop ---------- */
+.hero__bottom {
+  position: absolute;
+  z-index: 7;
+  left: calc(var(--frame-x) + var(--frame-pad));
+  right: calc(var(--frame-x) + var(--frame-pad));
+  bottom: 56px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  color: var(--fg);
+  pointer-events: none;
+  transition: color var(--dur-colour) var(--ease-inout);
+}
+
+.hero__bottom > * {
+  pointer-events: auto;
+}
+
+.hero__story {
+  max-width: 380px;
+}
+
+.hero__drop {
+  font: 700 var(--text-2xl) / 1 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.hero__story-text {
+  margin-top: 10px;
+  font: 400 var(--text-sm) / 1.55 var(--font-grotesk);
+}
+
+.hero__readmore {
+  display: none;
+}
+
+.hero__shop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  width: min(100%, 360px);
+}
+
+/* Look switcher */
+.switcher {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.switcher__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A solid chip in the frame colour keeps the name readable wherever the
+   model passes behind it. */
+.switcher__label {
+  padding: 4px;
+  font-size: var(--text-meta);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--fg);
+  background: var(--frame);
+  border-radius: 0;
+  visibility: hidden;
+  transition:
+    color var(--dur-colour) var(--ease-inout),
+    background-color var(--dur-colour) var(--ease-inout);
+}
+
+.switcher__cell[data-active] .switcher__label {
+  visibility: visible;
+}
+
+.switcher__thumb {
+  display: block;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--fg);
+  border-radius: var(--radius);
+  transition:
+    width var(--dur-button) var(--ease-out),
+    height var(--dur-button) var(--ease-out),
+    transform var(--dur-hover) var(--ease-out),
+    border-color var(--dur-colour) var(--ease-inout);
+}
+
+.switcher__cell[data-active] .switcher__thumb {
+  width: 72px;
+  height: 72px;
+}
+
+@media (hover: hover) {
+  .switcher__cell:not([data-active]) .switcher__thumb:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.switcher__thumb picture,
+.switcher__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Purchase row */
+.purchase {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.purchase__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.purchase__price {
+  font-size: var(--text-base);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sizes {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.size {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius);
+  background: transparent;
+  font: 400 var(--text-xs) / 1 var(--font-mono);
+  transition:
+    background-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out),
+    transform var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .size:not(:disabled):not([aria-pressed="true"]):hover {
+    transform: translateY(-2px);
+  }
+}
+
+.size[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--frame);
+}
+
+.size:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.purchase[data-status="need-size"] .sizes {
+  animation: nudge 360ms var(--ease-out);
+}
+
+@keyframes nudge {
+  30% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+.shop-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 500 var(--text-sm) / 1 var(--font-grotesk);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    transform 120ms var(--ease-out),
+    background-color var(--dur-colour) var(--ease-inout),
+    color var(--dur-colour) var(--ease-inout);
+  --focus: var(--btn-bg);
+}
+
+.shop-btn:active {
+  transform: scale(0.98);
+}
+
+.shop-btn__arrow {
+  width: 20px;
+  height: 12px;
+  transition: translate var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .shop-btn:hover .shop-btn__arrow {
+    translate: 5px 0;
+  }
+}
+
+.shop-btn:focus-visible {
+  outline-color: var(--fg);
+}
+
+.purchase__msg {
+  min-height: 1.3em;
+  font-size: var(--text-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+/* ==========================================================================
+   Small desktop 1024–1279: same composition, tighter side columns so the
+   model's legs sit in the gap between story and shop.
+   ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero__story {
+    max-width: 300px;
+  }
+
+  .hero__shop {
+    width: 296px;
+  }
+
+  .size {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hero__frame {
+    --model-x: 50%;
+  }
+}
+
+/* ==========================================================================
+   Tablet 768–1023
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .hero__manifesto {
+    font-size: 20px;
+    max-width: 12em;
+  }
+
+  .hero__frame {
+    --model-x: 72%;
+  }
+
+  .orbit {
+    --orbit-w: 34%;
+  }
+
+  .word--lost {
+    bottom: 46%;
+  }
+
+  .hero__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    right: auto;
+    width: min(360px, 46vw);
+  }
+
+  .hero__shop {
+    align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
+   Phone 320–767 — a portrait poster (also the base for landscape phones,
+   refined in the compact layout below)
+   ========================================================================== */
+@media (max-width: 767px), (min-width: 640px) and (max-width: 1023px) and (max-height: 560px) {
+  .hero {
+    height: auto;
+  }
+
+  .hero__manifesto {
+    top: calc(var(--header-h) - 2px);
+    max-width: 12em;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .hero__meta--tr {
+    top: calc(var(--header-h) + 2px);
+  }
+
+  /* Pause sits under the season tag on phones; range label hidden */
+  .hero__meta--bl {
+    left: auto;
+    right: calc(var(--frame-pad) - 10px);
+    top: calc(var(--header-h) + 18px);
+    bottom: auto;
+  }
+
+  .hero__meta-range,
+  .hero__meta-now {
+    display: none;
+  }
+
+  .pause-btn {
+    min-height: 44px;
+  }
+
+  .word--signal {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    top: calc(var(--header-h) + 64px);
+    font-size: min(50vw, calc(var(--frame-h) * 0.3));
+  }
+
+  .word--lost {
+    left: 50%;
+    translate: -50% 0;
+    bottom: 92px;
+    font-size: min(46vw, calc(var(--frame-h) * 0.27));
+  }
+
+  .hero__frame {
+    --model-x: 50%;
+  }
+
+  .model-layer {
+    --h: var(--fit-h-sm, 0.78);
+  }
+
+  .model__shadow {
+    width: 40%;
+  }
+
+  .orbit {
+    --orbit-w: 92%;
+    --orbit-y: 52%;
+  }
+
+  .orbit__dot {
+    --dot: 12px;
+  }
+
+  .hero__bottom,
+  .hero__shop {
+    display: contents;
+  }
+
+  .hero__story {
+    max-width: none;
+    padding: 18px calc(var(--frame-x) + 4px) 20px;
+    background: var(--surface);
+    color: var(--fg);
+    transition: background-color var(--dur-colour) var(--ease-inout);
+  }
+
+  .hero__drop {
+    font-size: 24px;
+  }
+
+  .hero__story-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+
+  .hero__story[data-story-open] .hero__story-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+  }
+
+  .hero__readmore {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-meta);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Thumbnails: a row at the bottom of the frame */
+  .switcher {
+    position: absolute;
+    z-index: 8;
+    left: calc(var(--frame-x) + var(--frame-pad));
+    top: calc(var(--frame-top) + var(--frame-h) - 48px - 14px);
+    gap: 6px;
+    color: var(--fg);
+  }
+
+  .switcher__thumb,
+  .switcher__cell[data-active] .switcher__thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .switcher__cell[data-active] .switcher__thumb {
+    border-width: 3px;
+  }
+
+  .switcher__label {
+    position: absolute;
+    top: 0;
+    translate: 0 calc(-100% - 4px);
+  }
+
+  .switcher__cell {
+    position: relative;
+  }
+
+  /* Purchase: full-width bar under the frame, sticky while the hero shows */
+  .purchase {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "sizes sizes"
+      "price btn";
+    align-items: center;
+    gap: 8px 14px;
+    min-height: var(--bar-h);
+    padding: 12px var(--frame-x) calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    color: var(--fg);
+    transition: background-color var(--dur-colour) var(--ease-inout);
+  }
+
+  .purchase__top {
+    display: contents;
+  }
+
+  .purchase__price {
+    grid-area: price;
+  }
+
+  .sizes {
+    grid-area: sizes;
+  }
+
+  .size {
+    flex: 1;
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .shop-btn {
+    grid-area: btn;
+  }
+
+  .purchase__msg {
+    position: absolute;
+    right: var(--frame-x);
+    bottom: calc(100% + 6px);
+    min-height: 0;
+    padding: 6px 8px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border-radius: var(--radius);
+  }
+
+  .purchase__msg:empty {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Compact — screens under 560px tall, 640px wide and up (phones turned
+   sideways, short laptops). The frame fills the screen height; the giant
+   words take their size from the frame height and sit in the bands left
+   between the copy and the controls, so they never overlap either.
+   ========================================================================== */
+@media (min-width: 640px) and (max-height: 560px) {
+  .logo-mark {
+    width: 40px;
+  }
+
+  .hero__meta--tr {
+    top: calc(var(--header-h) + 4px);
+  }
+
+  .hero__meta-range,
+  .hero__meta-now {
+    display: none;
+  }
+
+  .pause-btn {
+    min-height: 44px;
+  }
+
+  /* model: 0.8 × the frame head to feet, feet on the bottom edge */
+  .model-layer {
+    --h: calc(var(--fit-h, 0.92) * 0.8 / 0.9);
+  }
+
+  .model__shadow {
+    width: 16%;
+  }
+
+  .word--signal {
+    left: auto;
+    right: calc(var(--frame-pad) * 0.5);
+    translate: none;
+    top: calc(var(--header-h) + 30px);
+  }
+
+  .word--lost {
+    left: calc(var(--frame-pad) - 0.03em);
+    translate: none;
+  }
+
+  .orbit {
+    --orbit-w: calc(var(--frame-h) * 1.05);
+    --orbit-y: 60%;
+  }
+
+  .orbit__dot {
+    --dot: 12px;
+  }
+
+  .switcher__thumb,
+  .switcher__cell[data-active] .switcher__thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .switcher__cell[data-active] .switcher__thumb {
+    border-width: 3px;
+  }
+}
+
+/* Landscape phones (640–1023): poster structure from the phone layout, with
+   the switcher bottom-left and pause bottom-right inside the frame and the
+   buy bar as one sticky row. */
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 560px) {
+  .hero__manifesto {
+    top: calc(var(--header-h) + 2px);
+    max-width: 13em;
+    font-size: 16px;
+  }
+
+  .hero__meta--bl {
+    left: auto;
+    right: calc(var(--frame-pad) - 10px);
+    top: auto;
+    bottom: 8px;
+  }
+
+  /* SIGNAL: from under the season tag to above the pause button */
+  .word--signal {
+    font-size: clamp(56px, calc((var(--frame-h) - 140px) * 1.15), 360px);
+  }
+
+  /* LOST: between the manifesto and the switcher's label */
+  .word--lost {
+    bottom: 84px;
+    font-size: clamp(48px, calc((var(--frame-h) - 196px) * 1.15), 240px);
+  }
+
+  .switcher {
+    top: calc(var(--frame-top) + var(--frame-h) - 44px - 10px);
+  }
+
+  .purchase {
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: "price sizes btn";
+    gap: 12px;
+    padding: 10px var(--frame-x) calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .size {
+    flex: 0 0 44px;
+  }
+
+  .shop-btn {
+    height: 44px;
+  }
+
+  .hero__story {
+    padding: 10px calc(var(--frame-x) + 4px) 12px;
+  }
+
+  .hero__drop {
+    font-size: 20px;
+  }
+}
+
+/* Short laptops (1024+): the story takes the manifesto's place top-left,
+   collapsed to one line; pause sits under the season tag. Along the bottom,
+   the switcher (left) and the price, sizes and button (right) leave the middle
+   to the model, so the controls never sit over the figure. */
+@media (min-width: 1024px) and (max-height: 560px) {
+  .hero__manifesto {
+    display: none;
+  }
+
+  .hero__meta--bl {
+    left: auto;
+    right: calc(var(--frame-pad) - 10px);
+    top: calc(var(--header-h) + 22px);
+    bottom: auto;
+  }
+
+  .hero__bottom,
+  .hero__shop {
+    display: contents;
+  }
+
+  .hero__story {
+    position: absolute;
+    z-index: 7;
+    left: calc(var(--frame-x) + var(--frame-pad));
+    top: calc(var(--frame-top) + var(--header-h) + 2px);
+    max-width: 340px;
+    color: var(--fg);
+  }
+
+  .hero__story[data-story-open] {
+    padding: 0 8px 8px 0;
+    background: var(--frame);
+  }
+
+  .hero__drop {
+    font-size: 20px;
+  }
+
+  .hero__story-text {
+    margin-top: 6px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+
+  .hero__story[data-story-open] .hero__story-text {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+  }
+
+  .hero__readmore {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-meta);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .switcher {
+    position: absolute;
+    z-index: 7;
+    left: calc(var(--frame-x) + var(--frame-pad));
+    bottom: 14px;
+    color: var(--fg);
+  }
+
+  .purchase {
+    position: absolute;
+    z-index: 7;
+    right: calc(var(--frame-x) + var(--frame-pad));
+    bottom: 14px;
+    width: 268px;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "price sizes"
+      "btn btn";
+    align-items: center;
+    gap: 8px 12px;
+    color: var(--fg);
+  }
+
+  .purchase__top {
+    display: contents;
+  }
+
+  .purchase__price {
+    grid-area: price;
+  }
+
+  .sizes {
+    grid-area: sizes;
+    justify-content: flex-end;
+  }
+
+  .shop-btn {
+    grid-area: btn;
+    height: 44px;
+  }
+
+  .purchase__msg {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+  }
+
+  /* LOST: between the story and the switcher's label */
+  .word--lost {
+    bottom: 92px;
+    font-size: clamp(64px, calc((var(--frame-h) - 244px) * 1.19), 340px);
+  }
+
+  /* SIGNAL: from under the pause button to above the buy block, and no wider
+     than the space right of the story (SIGNAL is ~1.75em wide) */
+  .word--signal {
+    top: calc(var(--header-h) + 72px);
+    font-size: clamp(
+      64px,
+      min(calc((var(--frame-h) - 250px) * 1.2), calc((90vw - 1.5 * var(--frame-pad) - 360px) * 0.56)),
+      460px
+    );
+  }
+}
+
+/* Touch screens in the compact layout: 44px targets */
+@media (min-width: 1024px) and (max-height: 560px) and (pointer: coarse) {
+  .size {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hero__readmore {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Reserve separate vertical bands for the campaign title and purchase stack. */
+@media (min-width:768px) and (max-width:1023px) and (min-height:561px) {
+  :root {
+    --frame-top:clamp(24px,calc(100svh - 800px),96px);
+    --frame-h:clamp(800px,calc(100svh - var(--frame-top)),900px);
+  }
+  .word--lost {
+    top:calc(var(--header-h) + 112px);
+    bottom:auto;
+    font-size:min(24vw,calc((var(--frame-h) - 615px) * 0.98));
+  }
+  .hero__meta-note {display:none}
+  .hero__frame {--model-x:73%}
+}

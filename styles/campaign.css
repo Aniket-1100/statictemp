@@ -1,0 +1,169 @@
+/* Signal Lost / full frame and close crop */
+.exposure {
+  --split:64%;
+  background:var(--ink);
+  color:var(--paper);
+  padding:0 var(--gutter);
+}
+.store .exposure {margin:0 calc(-1 * var(--gutter)) 64px}
+.film-meta,.film-tools,.film-frames {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.film-meta,.film-tools .mono {font-size:clamp(10px,1vw,14px);text-transform:uppercase;letter-spacing:.05em}
+.film-meta {min-height:54px}
+.film-meta span:last-child {text-align:right}
+.negative {
+  isolation:isolate;position:relative;overflow:hidden;
+  height:clamp(420px,65svh,950px);
+  container-type:size;background:var(--frame);
+}
+.film-buffer {position:absolute;visibility:hidden;pointer-events:none}
+.film-art,.wide,.crop,.negative input {position:absolute;inset:0;height:100%;width:100%}
+.wide {background:var(--frame);color:var(--display);perspective:1100px}
+.wide strong,.crop b {
+  font:900 min(23cqw,68cqh)/.9 var(--font-display),sans-serif;
+  letter-spacing:-.04em;position:absolute;top:50%;left:calc(var(--split) / 2);translate:-50% -50%;
+}
+.wide picture,.crop picture {position:absolute;inset:0}
+.wide img,.crop img {position:absolute;width:auto;max-width:none;height:96%;bottom:1%;left:calc(var(--split) / 2);translate:-50% 0}
+.crop {clip-path:inset(0 0 0 var(--split));background:var(--studio)}
+.crop img {height:305%;left:calc(50% + var(--split) / 2);top:-23%;filter:grayscale(1)}
+.crop b {top:auto;bottom:2%;right:2%;left:auto;translate:none;color:var(--paper);font-size:16cqh;mix-blend-mode:difference}
+.exposure[data-look="pixel"] .crop img {top:-44%;height:275%;left:calc(47% + var(--split) / 2)}
+.exposure[data-look="static"] .wide strong {-webkit-text-stroke:2px white;color:transparent}
+.exposure[data-look="signal"] .crop img {top:-110%;height:270%}
+.exposure[data-look="noise"] .wide strong {rotate:-6deg}
+.exposure[data-look="pixel"] .wide strong {transform:skewX(-10deg)}
+.exposure[data-look="signal"] .wide strong {letter-spacing:-.065em}
+.negative::after {content:"";position:absolute;inset:0;background:url(/grain.png);opacity:.035;pointer-events:none}
+.negative input {opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2;margin:0}
+.seam {position:absolute;left:var(--split);height:100%;width:2px;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:0}
+.seam::after {content:"↔";flex:none;display:grid;place-items:center;background:var(--ink);color:white;width:48px;height:48px;font:24px var(--font-grotesk)}
+.negative:focus-within {outline:3px solid white;outline-offset:2px}
+.negative:focus-within .seam::after {outline:3px solid white}
+.film-tools {padding:18px 0;flex-wrap:wrap}
+.film-frames {gap:6px}
+.film-frames button {width:clamp(48px,5vw,80px);height:clamp(48px,5vw,80px);overflow:hidden}
+.film-frames img {width:100%;height:100%;object-fit:cover}
+.film-frames [aria-pressed=true],.film-tools :focus-visible {outline:2px solid var(--paper);outline-offset:2px}
+.film-tools a {text-transform:uppercase;display:flex;align-items:center;min-height:44px}
+.film-tools a:not(.mono) {font:800 clamp(24px,3vw,54px)/1 var(--font-display)}
+.film-tools a:hover {color:var(--accent-ink)}
+@media(max-width:759px){
+ .negative {height:clamp(330px,105vw,58svh)}
+ .wide img {height:84%;bottom:7%}
+ .wide strong {font-size:25cqw;left:calc(var(--split) / 2 + 7%);top:34%}
+ .crop img {height:210%;top:-8%}
+ .film-tools {flex-direction:column;align-items:start;gap:8px}
+ .film-tools a:not(.mono) {font-size:30px}
+ .film-frames {width:100%}
+ .film-frames button {width:23%;height:56px}
+}
+@media(max-height:500px) and (orientation:landscape){.negative{height:64svh}}
+@media(prefers-reduced-motion:no-preference){
+ .film-art {animation:splice .52s var(--ease-out)}
+ .film-frames img {transition:transform .4s var(--ease-out)}
+ .film-frames button:hover img {transform:scale(1.12)}
+ @supports(animation-timeline:view()){
+  .wide strong,.wide picture,.crop picture {animation:track-shot linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  .wide picture {animation-name:lean}
+  .crop picture {animation-name:close-shot}
+ }
+}
+@keyframes splice {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes track-shot {from{transform:translateX(-6%) rotateY(-15deg)}to{transform:translateX(6%) rotateY(15deg)}}
+@keyframes lean {from{transform:translateY(2%) rotateX(-6deg)}to{transform:translateY(-2%) rotateX(6deg)}}
+@keyframes close-shot {from{transform:translateY(-6%)}to{transform:translateY(6%)}}
+/* Shop contact sheets */
+.store-head {display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0 38px}
+.store-head .store-title {margin:0;font-size:clamp(44px,9vw,156px);max-width:14ch;text-wrap:balance}
+.contact-strip {display:grid;grid-template-columns:repeat(4,1fr);width:32%;flex:none;gap:3px}
+.contact-strip a {position:relative;overflow:hidden;aspect-ratio:4/5;background:var(--frame);color:var(--fg)}
+.contact-strip img {width:100%;height:100%;object-fit:cover}
+.contact-strip picture {height:100%}
+.contact-strip span {position:absolute;bottom:0;left:0;background:var(--frame);padding:2px 6px;font-size:11px}
+.contact-strip a:focus-visible {outline-color:var(--ink)}
+.store:has(.guide,.store-copy) {min-height:65svh}
+.guide {margin-top:0}
+.guide h2 {max-width:16ch;text-wrap:balance}
+.guide nav a:hover,.store-meta a:hover,.store-buy a:not(.store-action):hover {background:var(--frame);color:var(--fg)}
+.guide nav {border-top:1px solid;padding-top:10px;margin-top:24px}
+.filters {gap:0;margin:0;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+.filters>* {border:0;padding:14px 10px}
+.filters>*+* {border-left:1px solid}
+.filters label {display:flex;gap:8px;align-items:center}
+.filters input[type=checkbox] {width:20px;height:20px;accent-color:var(--ink)}
+.filters :focus-visible {outline-offset:-3px}
+.refine summary {cursor:pointer;display:flex;align-items:center;min-height:44px;font-size:12px;text-transform:uppercase}
+.refine summary::before {content:"+";font-size:20px;margin-right:10px}
+.refine[open] summary::before {content:"−"}
+.refine:not([open]) {float:right;position:relative;z-index:1;padding-left:16px}
+.refine:not([open])+.store-meta {border:none}
+.products {clear:both}
+.products .pcard__media {isolation:isolate}
+.products li:nth-child(4n+1) .pcard__media {border-top:3px solid #f36482}
+.products li:nth-child(4n+2) .pcard__media {border-top:3px solid #2f5be3}
+.products li:nth-child(4n+3) .pcard__media {border-top:3px solid #1c1c1e}
+.products li:nth-child(4n+4) .pcard__media {border-top:3px solid #b0d931}
+.photo {position:relative;display:block;width:100%;cursor:zoom-in;touch-action:manipulation}
+.photo span {position:absolute;background:var(--ink);color:var(--paper);line-height:1}
+.photo span:first-of-type {top:12px;left:12px;padding:7px;font-size:11px}
+.photo span:last-child {bottom:12px;right:12px;font-size:24px;padding:8px 12px}
+.photo[aria-pressed=true] {cursor:zoom-out}
+.photo[aria-pressed=true] img {transform-origin:var(--pivot,center);transform:scale(1.95)}
+.store-buy .store-action {margin:4px 0}
+.store-buy .store-action:disabled {opacity:1;background:#d7d3ca;color:#45423d}
+.store-buy .choices button:disabled {opacity:1;color:#615e58;border-color:#a6a094}
+.store-buy .store-title {text-wrap:balance}
+.store-buy .added-line:empty {display:none}
+.store-buy .added-line a {display:block;padding:12px;background:var(--frame);color:var(--fg)}
+.receipt {border-block:2px solid var(--ink);padding-block:24px}
+.receipt>.mono {font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.quantity {display:inline-block;min-width:2ch;text-align:center}
+.bag-line picture {aspect-ratio:4/5}
+@media(max-width:759px){
+ .store-head {display:block;padding:8px 0 24px}
+ .contact-strip {margin-top:20px;width:100%;gap:2px}
+ .contact-strip a {aspect-ratio:1.25}
+ .contact-strip img {object-position:center 20%}
+ .store:has(.detail) .contact-strip {display:none}
+ .filters input[type=search] {border-bottom:1px solid}
+ .filters input+select {border-left:0}
+ .filters select {font-size:14px;padding-inline:4px}
+ .refine label {flex-basis:100%;border:0;border-top:1px solid}
+ .store-buy .choices button {padding:8px}
+ .store-buy {padding-bottom:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .contact-strip img {transition:transform var(--dur-image) var(--ease-out)}
+ .contact-strip a:hover img,.contact-strip a:focus-visible img {transform:scale(1.18) rotate(-4deg)}
+ .photo picture {animation:print-in .45s var(--ease-out)}
+ .quantity,.added-line a {animation:stamp .35s var(--ease-out)}
+ .store-buy button {transition:background .2s,color .2s,transform .2s}
+ .store-buy button:active {transform:scale(.97)}
+ .bag-line {animation:receipt .42s var(--ease-out)}
+ @supports(animation-timeline:view()){
+  .contact-strip a:nth-child(even){animation:strip-rise linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+ }
+}
+@keyframes strip-rise {to{transform:translateY(-18%)}}
+@keyframes stamp {from{transform:scale(.94) translateY(8px);opacity:.4}}
+@keyframes receipt {from{transform:translateX(-12px);opacity:.5}}
+@keyframes print-in {from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+
+/* Pencil proof and closing scan, confined to campaign surfaces. */
+.proof-mark {position:absolute;right:3%;top:13%;width:18%;transform:rotate(-8deg);pointer-events:none}
+.foot__word {position:relative}
+@media(prefers-reduced-motion:no-preference) {
+  .proof-mark path {stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s var(--ease-out)}
+  .poster:is(:hover,:focus-visible) .proof-mark path {stroke-dashoffset:0}
+  .poster .proof-mark {transition:transform .35s var(--ease-out);transform:rotateX(var(--pitch,0deg)) rotateY(var(--turn,0deg)) translateZ(86px) rotate(-8deg)}
+  @supports(animation-timeline:view()){
+    .foot__word::after {
+      content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--accent-ink);
+      animation:final-scan linear both;animation-timeline:view();animation-range:entry 10% entry 100%;
+    }
+    .contact-strip a {animation:proof-in .45s var(--ease-out) backwards}
+    .contact-strip a:nth-child(even){animation:proof-in .45s var(--ease-out) .06s backwards,strip-rise linear both;animation-timeline:auto,view();animation-range:normal,exit 0% exit 100%}
+  }
+}
+@keyframes proof-in {from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@keyframes final-scan {0%{top:98%;opacity:0}30%,65%{opacity:.8}100%{top:0;opacity:0}}

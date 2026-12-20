@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/globals.css";
+@import "../styles/sections.css";
+@import "../styles/closing.css";
+@import "../styles/store.css";
+@import "../styles/campaign.css";
+@import "../styles/ident.css";
+
+/* Tailwind theme mapped onto the design tokens (utilities like bg-ink,
+   text-paper, font-display, ease-out-static stay in sync with tokens.css). */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-frame: var(--frame);
+  --color-page: var(--page);
+  --color-fg: var(--fg);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-grotesk);
+  --font-mono: var(--font-mono-inr), var(--font-mono);
+  --ease-out-static: var(--ease-out);
+  --ease-inout-static: var(--ease-inout);
+  --ease-expo-static: var(--ease-expo);
+  --radius-sm: var(--radius);
+}
