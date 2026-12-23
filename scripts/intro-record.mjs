@@ -6,11 +6,11 @@ import "./serve.mjs";
 // Record the actual visible Chrome surface, then resample the variable
 // frame timestamps to a constant frame rate for a portable H.264 review.
 const browser=await chromium.launch({channel:"chrome"});
-const dest="docs/screens/intro";
+const dest="docs/screens/refined";
 mkdirSync(dest,{recursive:true});
 try{
  for(const [width,height,mode] of [[1280,800,"desktop"],[390,844,"mobile"]]){
-  const p=await browser.newPage({viewport:{width,height}});
+  const p=await browser.newPage({viewport:{width,height},hasTouch:mode==="mobile",isMobile:mode==="mobile"});
   const client=await p.context().newCDPSession(p);
   const frames=[];
   client.on("Page.screencastFrame",({data,metadata,sessionId})=>{
@@ -24,13 +24,13 @@ try{
   });
   await client.send("Page.startScreencast",{format:"jpeg",quality:91,everyNthFrame:1});
   await p.goto("http://localhost:"+process.argv[2]+"/");
-  await p.waitForTimeout(5000);
+  await p.waitForTimeout(6500);
   await client.send("Page.stopScreencast");
   const start=await p.evaluate(()=>window.filmTime);
   if(!start||frames.length<30)throw new Error("Capture incomplete");
   const stream=[];
   let i=frames.findIndex(f=>f.time>=start);
-  for(let n=0;n<144;n++){
+  for(let n=0;n<180;n++){
     while(i+1<frames.length&&frames[i+1].time<=start+n/30)i++;
     stream.push(frames[i].buf);
   }

@@ -24,6 +24,7 @@ export function SizeSheet({ product, onAdd, onClose }: Props) {
   const [closing, setClosing] = useState(false);
   const [added, setAdded] = useState<Size | null>(null);
   const titleId = useId();
+  const closeTimer = useRef<number | undefined>(undefined);
   const closingRef = useRef(false);
 
   const close = () => {
@@ -31,7 +32,7 @@ export function SizeSheet({ product, onAdd, onClose }: Props) {
     closingRef.current = true;
     setClosing(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => {
+    closeTimer.current = window.setTimeout(() => {
       ref.current?.close();
       onClose();
     }, reduced ? 0 : CLOSE_MS);
@@ -46,7 +47,10 @@ export function SizeSheet({ product, onAdd, onClose }: Props) {
       close();
     };
     d.addEventListener("cancel", onCancel);
-    return () => d.removeEventListener("cancel", onCancel);
+    return () => {
+      clearTimeout(closeTimer.current);
+      d.removeEventListener("cancel", onCancel);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -559,6 +559,8 @@ picture {
   font-size: min(var(--text-display-2), calc(var(--frame-h) * 0.42));
 }
 
+.lost-mask {display:inline-block;vertical-align:top;overflow:clip}
+.lost-char {display:block}
 .lost-text {
   display: block;
   font-family: var(--font-display), Impact, sans-serif;

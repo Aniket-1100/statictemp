@@ -1,0 +1,98 @@
+[
+  {
+    "width": 320,
+    "height": 700,
+    "id": "noise",
+    "seconds": 4.9,
+    "ms": 4904,
+    "fps": 105
+  },
+  {
+    "width": 360,
+    "height": 740,
+    "id": "pixel",
+    "seconds": 4.9,
+    "ms": 4903,
+    "fps": 111
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "id": "static",
+    "seconds": 4.9,
+    "ms": 4903,
+    "fps": 116
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "id": "signal",
+    "seconds": 4.9,
+    "ms": 4905,
+    "fps": 117
+  },
+  {
+    "width": 414,
+    "height": 896,
+    "id": "noise",
+    "seconds": 4.9,
+    "ms": 5023,
+    "fps": 113
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "id": "pixel",
+    "seconds": 4.9,
+    "ms": 5175,
+    "fps": 111
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "id": "static",
+    "seconds": 4.9,
+    "ms": 4903,
+    "fps": 111
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "id": "signal",
+    "seconds": 4.9,
+    "ms": 4987,
+    "fps": 105
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "id": "noise",
+    "seconds": 4.9,
+    "ms": 5514,
+    "fps": 100
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "id": "pixel",
+    "seconds": 4.9,
+    "ms": 5063,
+    "fps": 86
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "id": "static",
+    "seconds": 4.9,
+    "ms": 4904,
+    "fps": 73
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "id": "signal",
+    "seconds": 4.9,
+    "ms": 5077,
+    "fps": 95
+  }
+]

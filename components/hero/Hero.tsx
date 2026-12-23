@@ -4,7 +4,7 @@ import { DEFAULT_LOOK, DROP, LOOKS, getLook, isLookId } from "@/data/looks";
 import { getProduct } from "@/data/products";
 import type { LookId } from "@/lib/types";
 import { pad2 } from "@/lib/format";
-import { gsap, SplitText } from "@/lib/motion/gsap";
+import { gsap } from "@/lib/motion/gsap";
 import { ORBIT_PERIOD } from "@/lib/motion/tokens";
 import { fontsReady, useGsapContext, useIsoLayoutEffect } from "@/lib/motion/hooks";
 import { Picture } from "@/components/ui/Picture";
@@ -55,11 +55,13 @@ export function Hero() {
     api.current.setPaused?.(paused);
   }, [paused]);
 
-  useGsapContext(rootRef, () => {
+  useGsapContext(rootRef, (context) => {
     const root = rootRef.current!;
     const q = gsap.utils.selector(root);
     const html = document.documentElement;
-    const reduced = () => window.matchMedia(RM).matches;
+    const preference = window.matchMedia(RM);
+    const reduced = () => preference.matches;
+    let entrance: gsap.core.Timeline | undefined;
     let disposed = false;
 
     /* ---------------- Orbit dot ---------------- */
@@ -147,7 +149,7 @@ export function Hero() {
         }[to] },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 0.7,
+          duration: 0.78,
           ease: to === "pixel" ? "steps(9)" : "static.inout",
           clearProps: "all",
           onComplete: () => gsap.set(inc, { clearProps: "visibility,zIndex" }),
@@ -157,7 +159,7 @@ export function Hero() {
         y: 20,
         autoAlpha: 0,
         duration: 0.5,
-        delay: 0.12,
+        delay: 0.16,
         ease: "static.inout",
         clearProps: "all",
         onComplete: () => gsap.set(out, { clearProps: "visibility,zIndex" }),
@@ -198,7 +200,12 @@ export function Hero() {
       else startLoop();
     } else {
       fontsReady().then(() => {
-        if (!disposed) enterHero();
+        if (disposed) return;
+        if (reduced() || html.classList.contains("motion-ready")) {
+          html.classList.add("motion-ready");
+          loopAllowed = true;
+          startLoop();
+        } else context.add(enterHero);
       });
     }
 
@@ -208,11 +215,12 @@ export function Hero() {
         onComplete: () => html.classList.add("motion-ready"),
       });
 
-      // 2 — model rises and unblurs
+      entrance = tl;
+      // 2 — model rises into focus
       tl.fromTo(
         q("[data-model-enter]"),
-        { autoAlpha: 0, y: 40, filter: "blur(6px)" },
-        { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "static.expo", clearProps: "filter" },
+        { autoAlpha: 0, y: 34 },
+        { autoAlpha: 1, y: 0, duration: 0.88, ease: "static.expo", clearProps: "transform" },
         0,
       );
 
@@ -225,9 +233,8 @@ export function Hero() {
         "<0.1",
       );
       const lostEl = q("[data-lost]")[0] as HTMLElement;
-      const split = SplitText.create(lostEl, { type: "chars", mask: "chars", charsClass: "lost-char", aria: "none" });
       tl.set(lostEl, { autoAlpha: 1 }, "<");
-      tl.from(split.chars, { yPercent: 115, duration: 0.7, stagger: 0.05, ease: "static.expo" }, "<0.15");
+      tl.from(q(".lost-char"), { yPercent: 115, duration: 0.7, stagger: 0.05, ease: "static.expo" }, "<0.15");
 
       // 4 — orbit draws itself, then the dot starts circling
       tl.fromTo(
@@ -284,6 +291,15 @@ export function Hero() {
         "-=0.4",
       );
     }
+
+    const onPreference = () => {
+      if (reduced()) {
+        entrance?.progress(1);
+        gsap.killTweensOf(state);
+        stopLoop();
+      } else startLoop();
+    };
+    preference.addEventListener("change", onPreference);
 
     /* ---------------- Responsive / preference-gated motion ---------------- */
     const mm = gsap.matchMedia();
@@ -342,6 +358,7 @@ export function Hero() {
 
     return () => {
       disposed = true;
+      preference.removeEventListener("change", onPreference);
       film?.removeEventListener("close", startLoop);
       gsap.killTweensOf([state, ...q("[data-model-layer], [data-model-layer] picture")]);
       stopLoop();

@@ -4,8 +4,8 @@ import "./serve.mjs";
 
 const browser=await chromium.launch({channel:"chrome"});
 const page=await browser.newPage({baseURL:"http://localhost:"+process.argv[2],viewport:{width:1280,height:860}});
-page.setDefaultTimeout(5000);
-const shots="docs/screens/intro/";
+page.setDefaultTimeout(8500);
+const shots="docs/screens/refined/";
 const errors=[];
 page.on("pageerror",e=>errors.push(e.message));
 try{
@@ -83,6 +83,6 @@ try{
  expect(errors).toEqual([]);
  const result={renderer,...stats,transitionMs};
  console.log(result);
- writeFileSync(".qa/bench/intro-profile.json",JSON.stringify(result));
+ writeFileSync("docs/refined-profile.json",JSON.stringify(result));
 }catch(e){console.error(e);process.exitCode=1}
 finally{await browser.close();process.exit(process.exitCode||0)}

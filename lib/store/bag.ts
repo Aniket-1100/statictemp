@@ -22,6 +22,7 @@ function load() {
   try {
     const raw = window.localStorage.getItem(BAG_KEY);
     const parsed = raw ? (JSON.parse(raw) as BagLine[]) : [];
+    lines = [];
     if (Array.isArray(parsed))
       lines = parsed
         .map((l) => ({ ...l, colour: l?.colour ?? 0, productId: RENAMED_PRODUCT_IDS[l?.productId] ?? l?.productId }))
@@ -64,20 +65,20 @@ function scheduleLoad() {
   );
 }
 
+function onStorage(e: StorageEvent) {
+  if (e.key !== null && e.key !== BAG_KEY) return;
+  hydrated = false;
+  load();
+  listeners.forEach((notify) => notify());
+}
+
 function subscribe(l: Listener) {
   scheduleLoad();
+  if (!listeners.size) window.addEventListener("storage", onStorage);
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === BAG_KEY) {
-      hydrated = false;
-      load();
-      l();
-    }
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(l);
-    window.removeEventListener("storage", onStorage);
+    if (!listeners.size) window.removeEventListener("storage", onStorage);
   };
 }
 

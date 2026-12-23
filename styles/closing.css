@@ -982,8 +982,10 @@
   }
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  .foot__link,
   .foot__social-link {
+    min-width: 44px;
     min-height: 44px;
   }
 }

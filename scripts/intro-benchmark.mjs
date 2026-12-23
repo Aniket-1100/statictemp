@@ -27,7 +27,7 @@ try{
       console.log(mode,i,visit,row);
       if(i===0)console.log(lhr.categories.accessibility.auditRefs.filter(a=>lhr.audits[a.id].score===0).map(a=>a.id));
       rows[visit].push(row);
-      writeFileSync(".qa/bench/film-"+mode+visit+i+".json",JSON.stringify(lhr));
+      writeFileSync(".qa/bench/refined-"+mode+visit+i+".json",JSON.stringify(lhr));
     }
     await page.close();
   }
@@ -35,6 +35,6 @@ try{
     results[mode+"_"+visit]={runs,median:runs[0].map((_,j)=>runs.map(r=>r[j]).sort((a,b)=>a-b)[Math.floor(runs.length/2)])};
   }
  }
- writeFileSync("docs/intro-lighthouse.json",JSON.stringify(results,null,2));
+ writeFileSync("docs/refined-lighthouse.json",JSON.stringify(results,null,2));
 }catch(e){console.error(e);process.exitCode=1}
 finally{await chrome.kill();process.exit(process.exitCode||0)}

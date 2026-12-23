@@ -15,27 +15,68 @@ const openFilm = `(() => {
   if (!film || !root.classList.contains("film-entry")) return;
   root.classList.remove("film-entry");
   const media = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!film.showModal || media.matches || document.hidden) return;
+  if (!film.showModal || media.matches) return;
   const events = new AbortController();
   const options = {signal: events.signal};
+  let watchdog, deadline, startedAt;
+  let remaining = 5800;
+  let ready = false, hold = false, running = false;
   const finish = () => {
     events.abort();
-    clearTimeout(timer);
+    clearTimeout(watchdog);
+    clearTimeout(deadline);
     if (film.open) film.close();
   };
-  const timer = setTimeout(finish, 4000);
+  const sync = () => {
+    if (!film.open || events.signal.aborted) return;
+    const pause = document.hidden || hold;
+    film.toggleAttribute("data-paused", pause);
+    if (pause && running) {
+      clearTimeout(watchdog);
+      remaining -= performance.now() - startedAt;
+      running = false;
+    } else if (!pause && !running) {
+      startedAt = performance.now();
+      running = true;
+      watchdog = setTimeout(finish, remaining);
+      try { sessionStorage.setItem("${INTRO_KEY}", "1"); } catch {}
+    }
+  };
+  const release = () => {
+    clearTimeout(deadline);
+    ready = true;
+    hold = false;
+    sync();
+  };
+  const prepare = async () => {
+    const hero = document.querySelector('[data-model-layer="' + root.dataset.look + '"] img');
+    const images = [...film.querySelectorAll("img"), hero].filter(Boolean);
+    await Promise.allSettled([document.fonts.ready, ...images.map(img => img.decode())]);
+    release();
+  };
   try {
-    sessionStorage.setItem("${INTRO_KEY}", "1");
     film.addEventListener("animationend", e => {
       if (e.animationName === "film-gate") finish();
+      if (e.animationName === "trace-line" && !ready) {
+        hold = true;
+        sync();
+      }
     }, options);
     film.addEventListener("close", finish, options);
     film.querySelector("button").addEventListener("click", finish, options);
     media.addEventListener("change", finish, options);
     window.addEventListener("pagehide", finish, options);
     window.addEventListener("popstate", finish, options);
-    document.addEventListener("visibilitychange", finish, options);
+    document.addEventListener("visibilitychange", sync, options);
+    // Masked detail crops may stay lazy until their shot opens, even when
+    // the same source has already decoded for the full-length figure.
+    for (const image of film.querySelectorAll("img")) image.loading = "eager";
     film.showModal();
+    sync();
+    deadline = setTimeout(release, 2200);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", prepare, options);
+    } else prepare();
   } catch { finish(); }
 })();`;
 
@@ -46,9 +87,9 @@ function Frame({ id }: { id: "pixel" | "noise" }) {
     <div className={"film-shot shot-" + id}>
       <strong>{name}</strong>
       <div className="film-print">
-        <Picture image={model} sizes={sizes} alt="" loading="lazy" />
+        <Picture image={model} sizes={sizes} alt="" loading="lazy" suppressHydrationWarning />
       </div>
-      <Picture className="film-model" image={model} sizes={sizes} alt="" loading="lazy" />
+      <Picture className="film-model" image={model} sizes={sizes} alt="" loading="lazy" suppressHydrationWarning />
       <span className="mono">0{index} / {name}</span>
       <svg className="film-arrow" viewBox="0 0 200 110" fill="none">
         <path d="M9 19Q93 -8 174 88L134 72L182 97L177 48M20 16Q89 5 167 83" />

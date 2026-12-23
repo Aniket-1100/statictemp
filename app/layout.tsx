@@ -49,8 +49,10 @@ const monoInr = localFont({
   declarations: [{ prop: "unicode-range", value: "U+20B9" }],
 });
 
+const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(BRAND.url),
+  metadataBase: siteOrigin ? new URL(siteOrigin) : null,
   title: {
     default: `${BRAND.name}: Drop 01, Signal Lost`,
     template: `%s · ${BRAND.name}`,

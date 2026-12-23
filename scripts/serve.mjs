@@ -25,7 +25,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://x");
     let file = path.join(ROOT, decodeURIComponent(url.pathname));
-    if (!file.startsWith(ROOT)) throw new Error("bad path");
+    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) throw new Error("bad path");
     const s = await stat(file).catch(() => null);
     if (s?.isDirectory()) file = path.join(file, "index.html");
     else if (!s) file = (await stat(file + ".html").catch(() => null)) ? file + ".html" : path.join(ROOT, "404.html");

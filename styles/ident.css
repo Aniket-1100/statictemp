@@ -13,7 +13,8 @@ html:has(.ident[open]) {overflow:hidden;overscroll-behavior:none}
 }
 .ident:not([open]) {display:none}
 .ident::backdrop {background:transparent}
-.ident[open] {animation:film-gate 3.8s linear both}
+.ident[open] {animation:film-gate 4.9s linear both}
+.ident[data-paused],.ident[data-paused] * {animation-play-state:paused!important}
 .ident-art,.film-shot,.ident-reel,.ident-stock,.ident-cut {position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .ident-art {isolation:isolate}
 .ident .mono {font-size:clamp(10px,1vw,15px);letter-spacing:.095em;text-transform:uppercase}
@@ -26,15 +27,15 @@ html:has(.ident[open]) {overflow:hidden;overscroll-behavior:none}
 .ident-edge i {display:inline-block;width:3em;height:.85em;background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 6px,transparent 6px 8px)}
 .ident-skip {top:var(--top);min-width:108px;height:48px;color:white;background:#070707;padding:0 12px;border:1px solid #8a8a8a}
 .ident-skip:hover,.ident-skip:focus-visible {background:white;color:#070707;outline:2px solid #070707}
-.ident-stock {z-index:4;inset:-6%;background:url(/grain.png);opacity:.125;animation:film-weave .6s steps(1) 6}
+.ident-stock {z-index:4;inset:-6%;background:url(/grain.png);opacity:.125;animation:film-weave .68s steps(1) 7}
 .ident-stock::after {content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#070707 3px 4px)}
 .ident-stock::before {content:"";position:absolute;inset:0;background:url(/film-stock.svg) repeat;background-size:570px 430px}
-.ident-line {position:absolute;top:50%;width:100%;height:1px;background:white;box-shadow:0 0 10px white;animation:trace-line .54s both}
+.ident-line {position:absolute;top:50%;width:100%;height:1px;background:white;box-shadow:0 0 10px white;animation:trace-line .56s both}
 .ident-mark {
   position:absolute;left:50%;bottom:var(--base);width:clamp(40px,6.4dvh,90px);
-  translate:-50% 0;animation:mark-lock .63s var(--ease-expo) both;
+  translate:-50% 0;animation:mark-lock .76s var(--ease-expo) both;
 }
-.ident-mark svg {width:100%;animation:mark-cut .34s var(--ease-out) both}
+.ident-mark svg {width:100%;animation:mark-cut .4s var(--ease-out) both}
 .ident-title,.ident-impact,.film-shot strong {
   font-family:var(--font-display),Impact,sans-serif;
   font-weight:900;line-height:.84;letter-spacing:-.035em;
@@ -42,49 +43,49 @@ html:has(.ident[open]) {overflow:hidden;overscroll-behavior:none}
 .ident-title {
   position:absolute;top:48%;left:50%;translate:-50% -50%;rotate:-5deg;
   font-size:min(28vw,34dvh);width:max-content;perspective:900px;
-  animation:title-out .15s 1.41s var(--ease-inout) forwards;
+  animation:title-out .21s 1.84s var(--ease-inout) forwards;
 }
-.ident-title b {display:block;font-weight:900;animation:break-in .24s .56s var(--ease-expo) both}
-.ident-title b:last-child {margin-left:.16em;margin-top:.03em;animation:signal-in .26s .87s var(--ease-expo) both}
+.ident-title b {display:block;font-weight:900;animation:break-in .33s .69s var(--ease-expo) both}
+.ident-title b:last-child {margin-left:.16em;margin-top:.03em;animation:signal-in .35s 1.06s var(--ease-expo) both}
 .ident-title b span {color:var(--blood)}
 .ident-title em {
   position:absolute;right:-.04em;top:.82em;font-size:.29em;
   rotate:12deg;z-index:1;color:white;letter-spacing:-.03em;
-  animation:the-in .17s .73s var(--ease-out) both;
+  animation:the-in .23s .88s var(--ease-out) both;
 }
-.ident-title svg {position:absolute;inset:-50% -44%;width:188%;height:200%;stroke:var(--blood);stroke-width:8;stroke-dasharray:1;animation:ink-ring .36s .77s both}
-.ident-reel {animation:reel-fold .19s 2.49s var(--ease-inout) forwards;perspective:1200px}
-.film-shot {background:#070707;animation:shot-open .15s 1.49s var(--ease-out) both}
-.shot-pixel {animation-delay:2.01s}
+.ident-title svg {position:absolute;inset:-50% -44%;width:188%;height:200%;stroke:var(--blood);stroke-width:8;stroke-dasharray:1;animation:ink-ring .44s .92s both}
+.ident-reel {animation:reel-fold .26s 3.33s var(--ease-inout) forwards;perspective:1200px}
+.film-shot {background:#070707;animation:shot-open .21s 1.94s var(--ease-out) both}
+.shot-pixel {animation-delay:2.68s}
 .film-shot strong {
   position:absolute;left:5%;top:45%;translate:0 -50%;font-size:min(32vw,62dvh);
-  animation:frame-type .6s 1.49s var(--ease-expo) both;
+  animation:frame-type .77s 1.94s var(--ease-expo) both;
 }
-.film-model {position:absolute;inset:9% 0 10%;animation:frame-snap .6s 1.49s var(--ease-expo) both}
+.film-model {position:absolute;inset:9% 0 10%;animation:frame-snap .77s 1.94s var(--ease-expo) both}
 .film-model img {position:absolute;left:48%;translate:-50% 0;height:100%;width:auto;filter:grayscale(1) contrast(1.12)}
 .film-print {
   position:absolute;top:15%;right:7%;width:24%;height:68%;
   background:#8a8a8a;overflow:hidden;rotate:5deg;border:1px solid white;
-  animation:print-pull .62s 1.49s var(--ease-expo) both;
+  animation:print-pull .72s 1.98s var(--ease-expo) both;
 }
 .film-print img {height:340%;width:auto;max-width:none;position:absolute;top:-34%;left:50%;translate:-50% 0;filter:grayscale(1) contrast(1.3)}
 .film-print::after {content:"";position:absolute;inset:8px;border:1px solid #fff9}
 .film-shot span {position:absolute;left:8%;bottom:16%;padding:4px 8px;background:white;color:#070707}
-.film-arrow {position:absolute;width:16%;left:54%;top:54%;stroke:var(--blood);stroke-width:6;animation:mark-cut .22s 1.68s both}
+.film-arrow {position:absolute;width:16%;left:54%;top:54%;stroke:var(--blood);stroke-width:6;animation:mark-cut .27s 2.16s both}
 .shot-pixel .film-print {left:6%;rotate:-5deg}
 .shot-pixel .film-print img {top:-53%;height:292%}
 .shot-pixel .film-model img {left:54%}
 .shot-pixel strong {left:auto;right:6%}
-.shot-pixel :is(.film-model,strong,.film-print) {animation-delay:2.01s}
+.shot-pixel :is(.film-model,strong,.film-print) {animation-delay:2.68s}
 .shot-pixel span {left:auto;right:8%}
-.shot-pixel .film-arrow {left:28%;top:23%;scale:-1 1;animation-delay:2.16s}
-.ident-impact {position:absolute;top:48%;left:50%;translate:-50% -50%;font-size:min(36vw,76dvh);animation:impact .4s 2.58s var(--ease-expo) both}
+.shot-pixel .film-arrow {left:28%;top:23%;scale:-1 1;animation-delay:2.91s}
+.ident-impact {position:absolute;top:48%;left:50%;translate:-50% -50%;font-size:min(36vw,76dvh);animation:impact .49s 3.46s var(--ease-expo) both}
 .ident-impact strong {font-weight:900;display:block}
-.ident-impact strong::after {content:attr(data-copy-text);position:absolute;inset:0;color:var(--blood);animation:misprint .46s 2.61s steps(1) both}
-.ident-impact svg {position:absolute;width:58%;right:-3%;bottom:-10%;color:var(--blood);animation:mark-cut .24s 2.85s var(--ease-expo) both}
-.ident-cut {z-index:6;background:var(--frame);animation:cut-in .42s 3.3s var(--ease-inout) both}
+.ident-impact strong::after {content:attr(data-copy-text);position:absolute;inset:0;color:var(--blood);animation:misprint .54s 3.5s steps(1) both}
+.ident-impact svg {position:absolute;width:58%;right:-3%;bottom:-10%;color:var(--blood);animation:mark-cut .31s 3.79s var(--ease-expo) both}
+.ident-cut {z-index:6;background:var(--frame);animation:cut-in .49s 4.29s var(--ease-inout) both}
 @keyframes film-gate {
-  0%,88.99% {clip-path:none}
+  0%,88.9% {clip-path:none}
   89% {clip-path:polygon(0 0,100% 0,100% 100%,0 100%);animation-timing-function:var(--ease-inout)}
   100% {clip-path:polygon(0 0,100% 0,100% 0,0 0)}
 }
@@ -97,7 +98,7 @@ html:has(.ident[open]) {overflow:hidden;overscroll-behavior:none}
 @keyframes mark-cut {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes mark-lock {
   0%,15% {transform:translateY(calc(-50dvh + var(--base) + 50%)) scale(2)}
-  49%,65% {transform:translateY(calc(-50dvh + var(--base) + 50%)) scale(2.75)}
+  45%,73% {transform:translateY(calc(-50dvh + var(--base) + 50%)) scale(2.75)}
   100% {transform:none}
 }
 @keyframes break-in {from{transform:translateX(-25%) rotateY(25deg);clip-path:inset(0 100% 0 0)}to{transform:none;clip-path:inset(-10%)}}
@@ -128,14 +129,16 @@ html:has(.ident[open]) {overflow:hidden;overscroll-behavior:none}
   .ident-mark {width:min(12vw,6dvh)}
 }
 @media (max-height:520px) {
- .ident {--base:6px;--top:5px}
+ .ident {--base:max(6px,env(safe-area-inset-bottom));--top:max(5px,env(safe-area-inset-top))}
  .ident-mark {width:32px}
  .ident-title {font-size:33dvh}
  .film-shot strong {font-size:52dvh}
  .ident-impact {font-size:65dvh}
 }
-@media (min-width:1600px) {
+@media (pointer:coarse), (min-width:1600px) {
   .ident-stock {inset:0;animation:none}
+}
+@media (min-width:1600px) {
   .film-print img {height:270%;top:-22%}
   .shot-pixel .film-print img {height:240%;top:-38%}
 }

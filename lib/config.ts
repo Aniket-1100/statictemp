@@ -5,7 +5,6 @@ export const BRAND = {
   name: "STATIC",
   legalName: "STATIC Studio",
   tagline: "Independent streetwear. Drop 01: Signal Lost.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://static-ecom.web.app", // placeholder; set to the real domain
   locale: "en-IN",
   currency: "INR" as const,
 } as const;

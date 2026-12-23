@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
 const BASE = process.argv[2] ?? "http://localhost:4173";
-const OUT = "docs/screens";
+const OUT = "docs/screens/refined/hero";
 const LOOKS = ["noise", "pixel", "static", "signal"];
 const SWEEP = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 const HEIGHT = { 320: 640, 360: 740, 390: 844, 430: 932, 768: 1024, 1024: 768, 1280: 800, 1440: 900, 1920: 1080 };
@@ -29,6 +29,7 @@ async function open(width, height, look, { reduced = false, firstVisit = false }
   page.on("pageerror", (e) => problems.push(`[pageerror ${width}/${look}] ${e.message}`));
   await page.goto(`${BASE}/?look=${look}`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.documentElement.classList.contains("motion-ready"), null, { timeout: 8000 }).catch(() => problems.push(`[motion-ready timeout ${width}/${look}]`));
+  await page.locator(".ident[open]").waitFor({state:"detached"});
   await page.waitForTimeout(400);
   return { ctx, page };
 }
@@ -122,11 +123,11 @@ for (const w of SWEEP) {
 
 // 6 — first visit (loader) mid-sequence + reduced motion
 {
-  // capture the loader mid-way: stripes drawn, frame opening from the slit
+  // Capture the opening emblem.
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => !document.documentElement.classList.contains("intro"), null, { timeout: 5000 }).catch(() => {});
+  await page.locator(".ident[open]").waitFor();
   await page.waitForTimeout(380);
   await page.screenshot({ path: `${OUT}/intro-loader-1440.png` });
   await ctx.close();
@@ -192,4 +193,5 @@ for (const w of SWEEP) {
 }
 
 await browser.close();
+if (problems.length) process.exitCode = 1;
 console.log(problems.length ? `\n${problems.length} problem(s):\n` + problems.join("\n") : "\nNo problems found.");

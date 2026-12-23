@@ -26,6 +26,11 @@ export function Header({ variant = "hero", heroId = "hero" }: Props) {
   const rightRef = useRef<HTMLDivElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+    toggleRef.current?.focus();
+  }, []);
+
   // Measure the inline nav so the icon group can make room with a transform.
   useEffect(() => {
     const nav = navRef.current;
@@ -172,10 +177,7 @@ export function Header({ variant = "hero", heroId = "hero" }: Props) {
         </div>
       </header>
 
-      <MobileMenu open={mobileOpen} onClose={() => {
-        setMobileOpen(false);
-        toggleRef.current?.focus();
-      }} />
+      <MobileMenu open={mobileOpen} onClose={closeMobile} />
     </>
   );
 }

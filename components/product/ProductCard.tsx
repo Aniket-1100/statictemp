@@ -64,6 +64,8 @@ export function ProductCard({ product, sizes, className }: Props) {
     bag.add(product.id, size, 1, colour);
     announce(`Added ${product.name}, size ${size}, to bag`);
     setChosen(size);
+    timers.current.splice(0).forEach(clearTimeout);
+    setAdded(false);
     timers.current.push(
       window.setTimeout(() => setAdded(true), 220),
       window.setTimeout(() => {

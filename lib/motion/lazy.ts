@@ -86,15 +86,24 @@ export function useSectionMotion<T extends HTMLElement>(ref: RefObject<T | null>
       },
     };
 
+    // Fetch nearby chunks early. Avoid building off-screen ScrollTriggers
+    // during the hero entrance when the visitor hasn't started scrolling.
+    const events = new AbortController();
     const stop = whenNear(el, () => {
       load().then(({ default: setup }) => {
         if (dead) return;
-        ctx = gsap.context(() => setup(el, helpers), el);
+        const mount = () => {
+          if (!dead) ctx = gsap.context(() => setup(el, helpers), el);
+        };
+        if (window.scrollY === 0 && !inView(el)) {
+          window.addEventListener("scroll", mount, { once: true, passive: true, signal: events.signal });
+        } else mount();
       });
     });
 
     return () => {
       dead = true;
+      events.abort();
       stop();
       observers.forEach((o) => o.disconnect());
       ctx?.revert();

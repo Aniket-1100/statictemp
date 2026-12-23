@@ -68,7 +68,9 @@ export function HeroTitle() {
           <span className="word__parallax" data-parallax="lost">
             <span className="sr-only">Lost</span>
             <span className="lost-text" data-lost data-reveal aria-hidden="true">
-              Lost
+              {"Lost".split("").map(ch => (
+                <span className="lost-mask" key={ch}><span className="lost-char">{ch}</span></span>
+              ))}
             </span>
           </span>
         </span>

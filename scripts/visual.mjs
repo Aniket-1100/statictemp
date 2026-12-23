@@ -42,13 +42,13 @@ try{
  await page.evaluate(async()=>{for(const e of document.images)e.loading="eager"; await Promise.allSettled(Array.from(document.images,e=>e.decode()));});
  await page.waitForTimeout(800);
  await sharp(await page.screenshot({fullPage:true})).resize(420).png().toFile(folder+"/home.png");
- if(phase==="after"){
+ if(phase!=="before"){
   const looks=["noise","pixel","static","signal"];
-  for(const width of [320,360,390,430,768,1024,1280,1440,1920,844]){
+  for(const width of [320,360,375,390,414,430,768,1024,1280,1440,1920,844]){
    const height=width===844?390:width<700?815:930;
    await page.setViewportSize({width,height});
    await sheet("looks-"+width,looks.map(l=>"/?look="+l),4,Math.min(width,370),Math.round(height*Math.min(width,370)/width));
-   for(const p of ["/shop/","/lookbook/","/bag/","/help/shipping-returns/","/product/static-henley-wide-denim/"])await check(p);
+   for(const p of paths)await check(p);
   }
   await page.setViewportSize({width:390,height:844});
   await sheet("films",looks.map(l=>"/lookbook/?look="+l),4,300,650);

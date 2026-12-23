@@ -4,6 +4,7 @@
  * bag store. ⚠ MOCK: no account sync yet.
  */
 import { useSyncExternalStore } from "react";
+import { getProduct } from "@/data/products";
 import { WISHLIST_KEY, RENAMED_PRODUCT_IDS } from "@/lib/config";
 
 type Listener = () => void;
@@ -20,7 +21,10 @@ function load() {
     const raw = window.localStorage.getItem(WISHLIST_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
     ids = Array.isArray(parsed)
-      ? [...new Set(parsed.filter((x): x is string => typeof x === "string").map((id) => RENAMED_PRODUCT_IDS[id] ?? id))]
+      ? [...new Set(parsed
+          .filter((x): x is string => typeof x === "string")
+          .map((id) => RENAMED_PRODUCT_IDS[id] ?? id)
+          .filter((id) => getProduct(id)))]
       : [];
   } catch {
     ids = [];
@@ -53,20 +57,20 @@ function scheduleLoad() {
   );
 }
 
+function onStorage(e: StorageEvent) {
+  if (e.key !== null && e.key !== WISHLIST_KEY) return;
+  hydrated = false;
+  load();
+  listeners.forEach((notify) => notify());
+}
+
 function subscribe(l: Listener) {
   scheduleLoad();
+  if (!listeners.size) window.addEventListener("storage", onStorage);
   listeners.add(l);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === WISHLIST_KEY) {
-      hydrated = false;
-      load();
-      l();
-    }
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(l);
-    window.removeEventListener("storage", onStorage);
+    if (!listeners.size) window.removeEventListener("storage", onStorage);
   };
 }
 

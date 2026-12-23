@@ -14,7 +14,7 @@ It is a front-end template. Products, prices and stock are mock data, and nothin
 
 | | Why |
 |---|---|
-| **Next.js 16** (App Router), `output: "export"` | Every page is built to static HTML, so it can be hosted anywhere (Firebase Hosting here) with no server to run. Product and collection pages come from `generateStaticParams`. |
+| **Next.js 16** (App Router), `output: "export"` | Every page is built to static HTML, so it can be hosted anywhere (Netlify via GitHub) with no server to run. Product and collection pages come from `generateStaticParams`. |
 | **TypeScript** | The data in `data/` is shaped by the types in `lib/types.ts`. A real commerce backend can replace it later by returning the same shapes. |
 | **Tailwind CSS 4** + plain CSS | Design tokens are in `styles/tokens.css`. Component styles are in `styles/globals.css` (header, hero) and `styles/sections.css` (homepage sections, cards). |
 | **GSAP** (ScrollTrigger, SplitText) | Scroll-linked motion and text reveals. Every animation also works scrolling backwards and has a reduced-motion version. |
@@ -112,9 +112,15 @@ Set NEXT_PUBLIC_SITE_URL to the canonical origin and NEXT_PUBLIC_CONTACT_EMAIL t
 
 Run npm run check followed by npm run test:store with Chrome installed. The postbuild script supplies dot-separated router files for nested export segments on Windows.
 
-## Deploy (Firebase Hosting)
+## Netlify via GitHub
 
-The Firebase CLI and access to the intended Firebase project are required for deployment. Install the CLI if needed. This workspace has no default Firebase project. Replace PROJECT_ID with the authorised target. Before publishing, set NEXT_PUBLIC_SITE_URL to the intended origin in .env.local and rebuild. The fallback is https://static-ecom.web.app. Leave the newsletter and contact variables unset for a disconnected demo.
+Use the repository root, Node 24, `npm run build` and publish directory `out`. These settings live in `netlify.toml`. Connect the approved branch in Netlify. A push to a connected production branch can publish automatically. No server, functions or SPA rewrite is needed. Keep the directory indexes and router text files. Verify a direct product URL, refresh it and check a missing path returns 404 on a preview before approving publication.
+
+Set `NEXT_PUBLIC_SITE_URL` to the production origin for canonical URLs. Otherwise the build uses Netlify's `URL`, then relative canonical paths for an unconfigured local export. Keep dev dependencies available during build for Sharp and CSS processing. The Linux runner needs outbound access to images.unsplash.com for missing temporary originals. The prepared garment cutouts are tracked. Never put secrets in public environment variables.
+
+## Optional Firebase Hosting
+
+The Firebase CLI and access to the intended Firebase project are required for deployment. Install the CLI if needed. This workspace has no default Firebase project. Replace PROJECT_ID with the authorised target. Before publishing, set NEXT_PUBLIC_SITE_URL to the intended origin in .env.local and rebuild. Leave the newsletter and contact variables unset for a disconnected demo.
 
 ```bash
 npm install -g firebase-tools

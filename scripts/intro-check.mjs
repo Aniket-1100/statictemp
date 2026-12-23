@@ -5,10 +5,10 @@ import "./serve.mjs";
 const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL||"chrome"});
 const errors=[];
 const records=[];
-const sizes=[[320,700],[360,740],[390,844],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[844,390]];
+const sizes=[[320,700],[360,740],[375,812],[390,844],[414,896],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[844,390]];
 async function fresh(width,height,options={}){
   const page=await browser.newPage({baseURL:"http://localhost:"+process.argv[2],viewport:{width,height},...options});
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(8500);
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error")errors.push(m.text().slice(0,160))});
   page.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
@@ -33,7 +33,7 @@ async function fresh(width,height,options={}){
   return page;
 }
 async function gone(p){
-  await expect(p.locator(".ident")).toHaveCount(0);
+  await expect(p.locator(".ident")).toHaveCount(0,{timeout:8500});
   await expect(p.locator(".shop-btn")).toBeVisible();
   expect(await p.evaluate(()=>!document.querySelector(":modal") && document.documentElement.scrollWidth<=innerWidth &&
     !document.getAnimations().some(a=>a.animationName==="film-gate"))).toBe(true);
@@ -41,15 +41,15 @@ async function gone(p){
 try {
  for(const [i,[width,height]] of sizes.entries()){
   const id=["noise","pixel","static","signal"][i%4];
-  const p=await fresh(width,height,{hasTouch:width<900});
+  const p=await fresh(width,height,{hasTouch:width<900,isMobile:width<900});
   await p.goto("/?look="+id);
   await expect(p.locator(".ident-skip")).toBeFocused();
   await p.locator(".shop-btn").evaluate(b=>b.focus());
   await expect(p.locator(".ident-skip")).toBeFocused();
-  await expect(p.locator(".ident")).toHaveCount(0);
+  await expect(p.locator(".ident")).toHaveCount(0,{timeout:8500});
   const timing=await p.evaluate(()=>({seconds:window.duration,ms:Math.round(window.wall),fps:Math.round(window.frames.length*1000/window.wall)}));
   console.log(width,timing);
-  expect(timing.seconds).toBe(3.8);
+  expect(timing.seconds).toBe(4.9);
   records.push({width,height,id,...timing});
   await gone(p);
   await expect(p.locator("html")).toHaveAttribute("data-look",id);
@@ -85,7 +85,7 @@ try {
  }
  const p=await fresh(1280,800);
  await p.goto("/product/noise-oversized-tee/");
- await expect(p.locator(".ident")).toHaveCount(0);
+ await expect(p.locator(".ident")).toHaveCount(0,{timeout:8500});
  await p.locator(".site-header__logo").click();
  await p.waitForURL("**/");
  await gone(p);
@@ -104,7 +104,7 @@ try {
   await p.close();
  }
  expect(errors).toEqual([]);
- writeFileSync("docs/intro-playback.json",JSON.stringify(records,null,2));
+ writeFileSync("docs/refined-playback.json",JSON.stringify(records,null,2));
  console.log("Playback, skip, resize, fallback and navigation passed");
 }catch(e){console.error(e,errors.slice(0,4));process.exitCode=1}
 finally{await browser.close();process.exit(process.exitCode||0)}

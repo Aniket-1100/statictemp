@@ -32,7 +32,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
     const panel = panelRef.current;
     const focusables = () =>
       Array.from(panel?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []);
-    requestAnimationFrame(() => focusables()[0]?.focus());
+    const focusFrame = requestAnimationFrame(() => focusables()[0]?.focus());
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -59,6 +59,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
     window.addEventListener("keydown", onKey);
     mq.addEventListener("change", onMq);
     return () => {
+      cancelAnimationFrame(focusFrame);
       root.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
       mq.removeEventListener("change", onMq);
