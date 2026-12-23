@@ -14,9 +14,11 @@ async function fresh(width,height,options={}){
   page.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
   await page.addInitScript(()=>{
     window.started=0;
+    window.starts=0;
     window.frames=[];
     document.addEventListener("animationstart",e=>{
       if(e.animationName!=="film-gate")return;
+      window.starts++;
       window.started=e.target.getAnimations().find(a=>a.animationName==="film-gate")?.startTime ?? performance.now();
       requestAnimationFrame(function sample(t){
         if(!document.querySelector(".ident[open]"))return;
@@ -50,14 +52,18 @@ try {
   const timing=await p.evaluate(()=>({seconds:window.duration,ms:Math.round(window.wall),fps:Math.round(window.frames.length*1000/window.wall)}));
   console.log(width,timing);
   expect(timing.seconds).toBe(4.9);
+  expect(await p.evaluate(()=>window.starts)).toBe(1);
   records.push({width,height,id,...timing});
   await gone(p);
   await expect(p.locator("html")).toHaveAttribute("data-look",id);
   await p.mouse.wheel(0,3000);
   await p.mouse.wheel(0,-3000);
   await p.reload();
+  await expect(p.locator(".ident[open]")).toHaveCount(1);
+  if(width!==390 && width!==1280) await p.locator(".ident-skip").click();
   await gone(p);
-  expect(await p.evaluate(()=>window.started)).toBe(0);
+  expect(await p.evaluate(()=>window.starts)).toBe(1);
+  if(width===390 || width===1280) expect(await p.evaluate(()=>window.duration)).toBe(4.9);
   await p.close();
  }
  for(const method of ["Escape","tap","click","change-motion","rotate","refresh","timeout"]){
@@ -75,9 +81,13 @@ try {
       await expect(p.locator(".ident-skip")).toBeInViewport();
     }
   }
-  if(method==="refresh")await p.reload();
+  if(method==="refresh"){
+    await p.reload();
+    await expect(p.locator(".ident[open]")).toHaveCount(1);
+  }
   if(method==="timeout")await p.evaluate(()=>document.querySelector(".ident").getAnimations().forEach(a=>a.cancel()));
   await gone(p);
+  if(["rotate","refresh"].includes(method)) expect(await p.evaluate(()=>[window.starts,window.duration])).toEqual([1,4.9]);
   await expect(p.locator("html")).toHaveAttribute("data-look","signal");
   await p.locator(".menu-toggle").focus();
   await expect(p.locator(".menu-toggle")).toBeFocused();
@@ -89,10 +99,12 @@ try {
  await p.locator(".site-header__logo").click();
  await p.waitForURL("**/");
  await gone(p);
+ expect(await p.evaluate(()=>window.starts)).toBe(0);
  await p.goBack();
  await expect(p.locator(".photo")).toBeVisible();
  await p.goForward();
  await gone(p);
+ expect(await p.evaluate(()=>window.starts)).toBe(0);
  await p.close();
  for(const options of [{reducedMotion:"reduce"},{javaScriptEnabled:false},{}]){
   const p=await fresh(390,844,options);
@@ -104,7 +116,7 @@ try {
   await p.close();
  }
  expect(errors).toEqual([]);
- writeFileSync("docs/refined-playback.json",JSON.stringify(records,null,2));
+ writeFileSync("docs/replay-playback.json",JSON.stringify(records,null,2));
  console.log("Playback, skip, resize, fallback and navigation passed");
 }catch(e){console.error(e,errors.slice(0,4));process.exitCode=1}
 finally{await browser.close();process.exit(process.exitCode||0)}

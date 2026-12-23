@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { BRAND, INTRO_KEY } from "@/lib/config";
+import { BRAND } from "@/lib/config";
 import { DEFAULT_LOOK, LOOK_IDS, LOOKS } from "@/data/looks";
 import { modelSizes } from "@/lib/images";
 import "./globals.css";
@@ -88,10 +88,8 @@ const linkedPreloads = Object.fromEntries(
   ]),
 );
 
-/* Runs before paint: applies ?look= (colours + model layer) and preloads that
-   look's model image, flags JS motion so reveal targets start hidden, and
-   marks a first visit for the intro. A fail-safe reveals everything if the
-   motion code never starts. */
+/* Only the document parser sets film-entry. The dialog consumes it once,
+   so client navigation and component remounts cannot restart the film. */
 const bootScript = `(() => {
   try {
     const root = document.documentElement;
@@ -99,7 +97,7 @@ const bootScript = `(() => {
     const images = ${JSON.stringify(linkedPreloads)};
     const id = new URLSearchParams(location.search).get("look");
     if (looks.includes(id)) root.dataset.look = id;
-    if (location.pathname !== "/") return;
+    if (location.pathname !== "/" && location.pathname !== "/index.html") return;
     function preloadModel(name) {
       if (!Object.hasOwn(images, name)) return;
       const preload = document.createElement("link");
@@ -112,15 +110,9 @@ const bootScript = `(() => {
       document.head.appendChild(preload);
     }
     preloadModel(id);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash ||
-        performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
-    if (!sessionStorage.getItem("${INTRO_KEY}")) {
-      if (id !== "pixel") preloadModel("pixel");
-      root.classList.add("film-entry", "motion-ready");
-      return;
-    }
-    root.classList.add("js-motion");
-    setTimeout(() => root.classList.add("motion-ready"), 3500);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (id !== "pixel") preloadModel("pixel");
+    root.classList.add("film-entry", "motion-ready");
   } catch {}
 })();`;
 

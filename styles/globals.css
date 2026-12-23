@@ -98,13 +98,6 @@ picture {
   transform: none;
 }
 
-/* Content is visible without JS. With JS + motion allowed, the boot script
-   adds .js-motion so reveal targets start hidden until GSAP takes over. */
-.js-motion:not(.motion-ready) [data-reveal],
-.js-motion:not(.motion-ready) [data-shop-item] {
-  visibility: hidden;
-}
-
 /* ---------- Vertical text swap ---------- */
 .swap {
   display: inline-grid;

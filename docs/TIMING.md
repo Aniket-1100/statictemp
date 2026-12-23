@@ -33,7 +33,7 @@ Springs: only selectively, for interactions that benefit from physical movement 
 
 ## Break the Signal
 
-One CSS clock drives the native dialog. Times below count active playback from the first paint. A fresh homepage opens it before hydration. The real hero renders underneath, with the orbit waiting for dismissal. A repeat visit runs the masked hero entrance.
+One CSS clock drives the native dialog. Times below count active playback from the first paint. A fresh homepage opens it before hydration. The real hero renders underneath, with the orbit waiting for dismissal. Every new homepage document plays the film, including reloads and direct URLs with a campaign or fragment. The document consumes its opening marker once. Client-side returns, component remounts and restores from the browser's back-forward cache do not rearm it.
 
 | Cue | Previous | Current | Choreography |
 |---|---|---|---|
@@ -43,13 +43,13 @@ One CSS clock drives the native dialog. Times below count active playback from t
 | Fold and impact | 2.49 / 2.58 s | 3.33 / 3.46 s | The fold overlaps the wordmark. The underline resolves at 4.10 s. |
 | Colour wipe and release | 3.30 to 3.80 s | 4.29 to 4.90 s | The campaign colour leads the final mask. |
 
-At 560 ms the emblem can hold while the browser decodes the two garments, selected hero and fonts. The readiness deadline is 2.2 s from opening. Hidden documents pause the entire composition and the 5.8 s active-time watchdog. Returning resumes the same shot. A coarse pointer keeps the grain and scratches stationary. Landscape margins account for safe areas.
+At 560 ms the emblem can hold while the browser decodes the two garments, selected hero and fonts. The readiness deadline is 2.2 s from opening. The 5.8 s startup watchdog resets at the CSS film start, so a slow first paint does not consume the playback allowance. Hidden documents pause the composition and watchdog together. Returning resumes the same shot. A coarse pointer keeps the grain and scratches stationary. Landscape margins account for safe areas.
 
-Skip, Escape, a reduced-motion change, page exit and history navigation close the film. Reduced motion, a hash target, history restoration, missing session storage or unavailable native modal support bypass it. With JavaScript off the dialog stays closed. No recording ships with the storefront.
+Skip, Escape, a reduced-motion change, page exit and history navigation close the film. Reduced motion or unavailable native modal support bypass it. Dismissal lasts only for the current document. Playback neither reads nor writes browser storage. With JavaScript off the dialog stays closed. No recording ships with the storefront.
 
 The optional poster proof draws in 450 ms on pointer hover or keyboard focus. The contact strip alternates its entry by 60 ms. One reversible scan crosses the oversized footer letters between 10% and 100% entry in browsers with view timelines.
 
-## Returning-visit hero and campaign controls
+## Client-side hero entrance and campaign controls
 
 | Moment | Duration | Ease | Stagger |
 |---|---|---|---|

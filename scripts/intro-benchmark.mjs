@@ -15,19 +15,19 @@ try{
   for(let i=0;i<Number(process.argv[3]||5);i++){
     const page=await browser.newPage();
     await page.evaluateOnNewDocument(()=>{
-      window.filmPlayed=false;
-      document.addEventListener("animationstart",e=>{if(e.animationName==="film-gate")window.filmPlayed=true});
+      window.filmStarts=0;
+      document.addEventListener("animationstart",e=>{if(e.animationName==="film-gate")window.filmStarts++});
     });
     for(const visit of ["first","repeat"]){
       const {lhr}=await lighthouse(url,{port:chrome.port,disableStorageReset:visit==="repeat",onlyCategories:["performance","accessibility"],logLevel:"error"},mode==="desktop"?desktop:undefined,page);
-      const played=await page.evaluate(()=>window.filmPlayed);
-      if(played!==(visit==="first"))throw new Error("Unexpected intro state for "+visit+" "+played);
+      const starts=await page.evaluate(()=>window.filmStarts);
+      if(starts!==1)throw new Error("Unexpected intro count for "+visit+" "+starts);
       const metric=id=>lhr.audits[id].numericValue;
       const row=[lhr.categories.performance.score*100,lhr.categories.accessibility.score*100,metric("largest-contentful-paint"),metric("cumulative-layout-shift"),metric("total-blocking-time")];
       console.log(mode,i,visit,row);
       if(i===0)console.log(lhr.categories.accessibility.auditRefs.filter(a=>lhr.audits[a.id].score===0).map(a=>a.id));
       rows[visit].push(row);
-      writeFileSync(".qa/bench/refined-"+mode+visit+i+".json",JSON.stringify(lhr));
+      writeFileSync(".qa/bench/replay-"+mode+visit+i+".json",JSON.stringify(lhr));
     }
     await page.close();
   }
@@ -35,6 +35,6 @@ try{
     results[mode+"_"+visit]={runs,median:runs[0].map((_,j)=>runs.map(r=>r[j]).sort((a,b)=>a-b)[Math.floor(runs.length/2)])};
   }
  }
- writeFileSync("docs/refined-lighthouse.json",JSON.stringify(results,null,2));
+ writeFileSync("docs/replay-lighthouse.json",JSON.stringify(results,null,2));
 }catch(e){console.error(e);process.exitCode=1}
 finally{await chrome.kill();process.exit(process.exitCode||0)}

@@ -5,7 +5,6 @@ import { LogoMark } from "@/components/layout/LogoMark";
 import { Picture } from "@/components/ui/Picture";
 import { getLook } from "@/data/looks";
 import { modelSizes } from "@/lib/images";
-import { INTRO_KEY } from "@/lib/config";
 
 // Open only when parsing a fresh home document. Native modality and dismissal
 // work even while React is still downloading. The animation clock is CSS.
@@ -19,13 +18,19 @@ const openFilm = `(() => {
   const events = new AbortController();
   const options = {signal: events.signal};
   let watchdog, deadline, startedAt;
-  let remaining = 5800;
+  const timeout = 5800;
+  let remaining = timeout;
   let ready = false, hold = false, running = false;
   const finish = () => {
     events.abort();
     clearTimeout(watchdog);
     clearTimeout(deadline);
     if (film.open) film.close();
+  };
+  const armWatchdog = () => {
+    clearTimeout(watchdog);
+    startedAt = performance.now();
+    watchdog = setTimeout(finish, remaining);
   };
   const sync = () => {
     if (!film.open || events.signal.aborted) return;
@@ -36,10 +41,8 @@ const openFilm = `(() => {
       remaining -= performance.now() - startedAt;
       running = false;
     } else if (!pause && !running) {
-      startedAt = performance.now();
       running = true;
-      watchdog = setTimeout(finish, remaining);
-      try { sessionStorage.setItem("${INTRO_KEY}", "1"); } catch {}
+      armWatchdog();
     }
   };
   const release = () => {
@@ -55,6 +58,13 @@ const openFilm = `(() => {
     release();
   };
   try {
+    // Keep a startup fallback, but don't charge a delayed first paint
+    // against the time available for the actual CSS sequence.
+    film.addEventListener("animationstart", e => {
+      if (e.animationName !== "film-gate") return;
+      remaining = timeout;
+      if (running) armWatchdog();
+    }, options);
     film.addEventListener("animationend", e => {
       if (e.animationName === "film-gate") finish();
       if (e.animationName === "trace-line" && !ready) {

@@ -18,8 +18,6 @@ export const NAV_LINKS = [
   { label: "About", href: "/about/" },
 ] as const;
 
-/** sessionStorage key: intro (loader) plays once per session */
-export const INTRO_KEY = "static:intro-seen";
 /** localStorage key for the bag (MOCK persistence until a cart API exists) */
 export const BAG_KEY = "static:bag";
 /** localStorage key for the wishlist (MOCK persistence until accounts exist) */

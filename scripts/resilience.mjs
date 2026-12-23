@@ -21,7 +21,8 @@ try{
   await expect(page.locator(".shop-btn")).toBeVisible();
   await page.unrouteAll();
   await page.reload();
-  await page.waitForFunction(()=>document.documentElement.classList.contains("motion-ready"));
+  await page.locator(".ident-skip").tap();
+  await page.locator(".ident").waitFor({state:"detached"});
   for(const id of ["02","03","04","01"]){
     await page.getByRole("button",{name:new RegExp("Look "+id)}).tap();
     await page.waitForTimeout(250);
@@ -39,7 +40,9 @@ try{
   await expect(page.locator(".products li")).toHaveCount(0);
   await page.addInitScript(()=>Object.defineProperty(window,"sessionStorage",{get(){throw Error("unavailable")}}));
   await page.goto("/");
-  await expect(page.locator(".ident[open]")).toHaveCount(0);
+  await expect(page.locator(".ident[open]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.locator(".ident").waitFor({state:"detached"});
   await expect(page.locator(".shop-btn")).toBeVisible();
   expect(failures).toEqual([]);
   console.log("Image failure, cross-tab wishlist migration, clear and denied session storage passed");

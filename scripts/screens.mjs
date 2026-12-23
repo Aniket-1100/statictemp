@@ -14,7 +14,7 @@ await mkdir(`${OUT}/sweep`, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const problems = [];
 
-async function open(width, height, look, { reduced = false, firstVisit = false } = {}) {
+async function open(width, height, look, { reduced = false } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1,
@@ -22,7 +22,6 @@ async function open(width, height, look, { reduced = false, firstVisit = false }
     hasTouch: width < 1024,
     isMobile: width < 768,
   });
-  if (!firstVisit) await ctx.addInitScript(() => sessionStorage.setItem("static:intro-seen", "1"));
   const page = await ctx.newPage();
   page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && problems.push(`[console ${width}/${look}] ${m.text()}`));
   page.on("response", (r) => r.status() >= 400 && problems.push(`[${r.status()} ${width}/${look}] ${r.url().replace(BASE, "")}`));

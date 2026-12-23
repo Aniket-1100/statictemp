@@ -53,7 +53,9 @@ try {
   expect(cues.filter(k=>k==="shot-open")).toHaveLength(2);
   await expect(page.locator('[data-model-layer="signal"] img')).toBeVisible();
   await page.reload();
-  await expect(film).toHaveCount(0);
+  await expect(film).toBeVisible();
+  await page.locator(".ident-skip").tap();
+  await film.waitFor({state:"detached"});
   await page.goto("/shop/");
   const sort=page.getByLabel("Sort products");
   await sort.selectOption("low");

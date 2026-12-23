@@ -4,9 +4,17 @@
 
 Run `npm run check` with Node 24. Netlify uses `npm run build` and publishes `out/` as configured in [netlify.toml](../netlify.toml). See the [README](../README.md) for environment variables and remaining commercial integrations. Version metadata stays at 1.0.0. The older candidate and baseline reports below describe historical builds.
 
+### Homepage playback
+
+Each newly parsed homepage document arms the film once in `app/layout.tsx`. `BrandIntro.tsx` consumes the marker before opening the dialog. Reloads, hard refreshes, new tabs and direct URL revisits replay it. Dismissal ends with the document. Client navigation, restored live documents, campaign changes and component remounts leave the marker consumed. Reduced motion still bypasses the film. No browser storage is involved in this decision.
+
+The [playback sweep](replay-playback.json) measured 4.9 seconds of animation on all 12 sizes. The fallback now resets at the CSS start. A simulated 1.6 s main-thread stall before the first frame previously cut off the wipe. The same test now reaches the end. Chrome headless tests covered cache-bypassing reload, tab closure and reopening, direct entry, skip, internal return and preserved bag and wishlist data. Three bag-to-home cycles after each of Skip and completion left no active film or retained original dialog in a Chrome garbage collection check.
+
+[Paired Lighthouse runs](replay-lighthouse.json) verified one start on each of 20 loads. Median performance was 99 and 96 on first and repeat mobile visits and 100 on both desktop paths. Accessibility scored 100 throughout. With the film now playing on repeat loads, mobile repeat LCP rose from 0.91 to 1.28 s and desktop repeat LCP rose from 0.26 to 0.31 s. These local tests used browser emulation.
+
 ### What changed
 
-- `components/intro/BrandIntro.tsx`, `styles/ident.css` and [TIMING.md](TIMING.md) cover the new 4.9 s sequence. The old visibility listener dismissed the dialog and consumed the visit. The new listener pauses the composition and watchdog together. A fresh hidden document waits to record the visit. Skip, Escape and the timer work before React hydrates.
+- `components/intro/BrandIntro.tsx`, `styles/ident.css` and [TIMING.md](TIMING.md) cover the new 4.9 s sequence. The old visibility listener dismissed the dialog and consumed the visit. The new listener pauses the composition and watchdog together. A fresh hidden document waits for visibility. Skip, Escape and the timer work before React hydrates.
 - At 1920 px a lazy Pixel crop delayed readiness until its own scene, even after the full figure decoded. Both film copies now load eagerly only on an eligible opening. The initial emblem bounds the wait for decoded artwork and fonts. Pending or failed assets cannot trap the visitor.
 - `components/hero/Hero.tsx`, `HeroTitle.tsx`, `styles/globals.css` and `lib/motion/lazy.ts` replace runtime splitting of LOST with four fixed masks, remove the full model blur and scope asynchronous motion to the component. Hero motion responds to preference changes. The below-fold chunks can download before the visitor scrolls. Trigger creation waits until needed.
 - `styles/campaign.css` moves the footer scan with a transform. `styles/closing.css` expands two narrow footer links. Header and MobileMenu stabilize focus callbacks. ProductCard and SizeSheet cancel obsolete feedback timers. The two stores under `lib/store/` share one cross-tab listener per store and handle cleared or stale saved data.
@@ -16,7 +24,7 @@ Run `npm run check` with Node 24. Netlify uses `npm run build` and publishes `ou
 
 Watch the [desktop](screens/refined/desktop.mp4) or [mobile](screens/refined/mobile.mp4) Chrome capture. Each silent recording includes the first second of the hero at 30 fps. Inspect the timed [desktop](screens/refined/proof-1280.png), [mobile](screens/refined/proof-390.png) and [landscape](screens/refined/proof-844.png) sheets, [all routes](screens/refine/refined/pages.png) and [campaign variants](screens/refine/refined/looks-320.png). Timed stills seek the CSS clock. Live timing comes from [playback](refined-playback.json) and the [scroll profile](refined-profile.json).
 
-### Verification on the refined export
+### Previous verification before the playback change
 
 Chrome exercised all 32 routes at widths 320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440 and 1920 plus landscape 844 by 390. The sweep checked document overflow, all four homepage looks and every route with every campaign query at 1024. Separate tests covered touch navigation, keyboard focus, Escape, Skip, visibility changes, rotation, refresh, history, reduced motion, disabled scripts, a cancelled clock, an unavailable image, storage failures, quick add, search, filtering, zoom, wishlist, bag variants, quantity persistence and the lookbook divider. The footer target sweep passed after expanding two narrow links.
 
@@ -28,7 +36,7 @@ Chrome 159 ran the development smoke test and production suite. Edge 159 also pa
 
 The Firebase emulator served 32 routes and a real 404. All 416 audited file responses matched disk, with 1,749 link instances and eight font faces checked. The local static export has route-specific relative canonicals without a configured origin. Source import case and Linux native dependencies were checked locally. The Docker engine was unavailable and no Netlify build or deployment was run. A fresh CI checkout needs the temporary photo CDN. See [commercial prerequisites](../README.md#what-isnt-functional-yet). The local bag offers a text download and explicitly identifies online checkout as unavailable.
 
-### Lighthouse medians
+### Previous Lighthouse medians
 
 Each category has five runs using Lighthouse 13.9.1 against the local compressed export. Each new tab played the film before its same-tab repeat. The runner asserts the playback state. See the [previous measurements](intro-lighthouse.json), [intermediate build](refined-control.json) and [final results](refined-lighthouse.json).
 
@@ -51,6 +59,7 @@ node scripts/contrast.mjs
 npm run test:store
 node scripts/visual.mjs 4767 refined
 node scripts/intro-check.mjs 4771
+node scripts/document-replay.mjs 4819
 node scripts/intro-frames.mjs 4765
 node scripts/intro-record.mjs 4773
 node scripts/profile.mjs 4772
@@ -64,7 +73,7 @@ npm install --prefix .qa/bench --no-save lighthouse@13.9.1
 node scripts/intro-benchmark.mjs 4722 5
 ```
 
-For development set `TEST_URL` to the running local dev origin when running the continuity check. For the keyboard and touch sweep, start `node scripts/serve.mjs 4173` then run `node scripts/screens.mjs http://localhost:4173` in another terminal. Limit playback benchmarks to an idle machine. A fresh context must play the film and its same-tab reload must bypass it.
+For development set `TEST_URL` to the running local dev origin when running the continuity check. For the keyboard and touch sweep, start `node scripts/serve.mjs 4173` then run `node scripts/screens.mjs http://localhost:4173` in another terminal. Limit playback benchmarks to an idle machine. Both fresh and repeat homepage loads must start exactly one film. The runner records these checks separately from the historical measurements.
 
 ## Historical Break the Signal / v1.1 candidate
 
@@ -89,7 +98,7 @@ Pending visual approval. The package and lockfile stay at 1.0.0. The measurement
 | `scripts/intro-check.mjs`, `scripts/intro-frames.mjs`, `scripts/intro-record.mjs`, `scripts/intro-benchmark.mjs`, `scripts/profile.mjs` | Behaviour tests, timed stills, recordings, performance measurements and post-intro regression tests |
 | `docs/TIMING.md`, `docs/CODEX-HANDOVER.md` | Motion and release notes |
 
-No new application dependency. The single CSS timeline can run while React loads. Native dialog focus isolation and Skip work without waiting for hydration. The original GSAP code still drives the shop and hero. No extra font, WebGL scene, audio, third-party script or video request. Select the look with `/?look=signal`, for example. To replay for review, open the homepage in a fresh tab without an opener or clear only `static:intro-seen` in session storage and reload. Deep links, reduced motion, missing modal support and unavailable session storage bypass the film.
+No new application dependency. The single CSS timeline can run while React loads. Native dialog focus isolation and Skip work without waiting for hydration. The original GSAP code still drives the shop and hero. No extra font, WebGL scene, audio, third-party script or video request. Select the look with `/?look=signal`, for example. For the current playback rules see Homepage playback above.
 
 ### Candidate checks
 
